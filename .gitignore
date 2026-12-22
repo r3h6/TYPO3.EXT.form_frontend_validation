@@ -4,3 +4,8 @@
 /composer.lock
 /var/
 /.php-cs-fixer.cache
+/config
+.ddev/**/*adminer*
+.ddev/**/*phpmyadmin*
+.ddev/**/*assistant-claude*
+.ddev/**/*gitleaks*
