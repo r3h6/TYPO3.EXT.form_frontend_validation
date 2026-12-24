@@ -11,14 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         env:
-          # Composer blocks TYPO3 v12 because of security advisories
-          - { PHP: '8.1', TYPO3_VERSION: ^12.4, COMPOSER_NO_SECURITY_BLOCKING: '1' }
-          - { PHP: '8.2', TYPO3_VERSION: ^12.4, COMPOSER_NO_SECURITY_BLOCKING: '1' }
-          - { PHP: '8.3', TYPO3_VERSION: ^12.4, COMPOSER_NO_SECURITY_BLOCKING: '1' }
-          - { PHP: '8.4', TYPO3_VERSION: ^12.4, COMPOSER_NO_SECURITY_BLOCKING: '1' }
           - { PHP: '8.2', TYPO3_VERSION: ^13.4 }
           - { PHP: '8.3', TYPO3_VERSION: ^13.4 }
           - { PHP: '8.4', TYPO3_VERSION: ^13.4 }
+          - { PHP: '8.5', TYPO3_VERSION: ^13.4 }
 
     env: ${{ matrix.env }}
 

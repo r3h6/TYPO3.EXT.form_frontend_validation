@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Cache\CacheManager;
-use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -180,9 +179,6 @@ final class FormRenderingTest extends FunctionalTestCase
      */
     private function setUpSiteWithSet(array $settings): void
     {
-        if ((new Typo3Version())->getMajorVersion() < 13) {
-            self::markTestSkipped('Site sets require TYPO3 v13.');
-        }
         $sitePath = $this->writeSite([
             'dependencies' => ['form-frontend-validation/parsley'],
             'settings' => $settings,
@@ -240,7 +236,7 @@ final class FormRenderingTest extends FunctionalTestCase
     }
 
     /**
-     * @return \DOMNodeList<\DOMNode>
+     * @return \DOMNodeList<\DOMNameSpaceNode|\DOMNode>
      */
     private function query(\DOMXPath $page, string $expression): \DOMNodeList
     {
