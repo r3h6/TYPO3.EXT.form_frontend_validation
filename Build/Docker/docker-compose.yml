@@ -7,8 +7,6 @@ services:
     - ${ROOT_DIR:?err}:${ROOT_DIR:?err}
     - /etc/passwd:/etc/passwd:ro
     - /etc/group:/etc/group:ro
-    environment:
-    - COMPOSER_NO_SECURITY_BLOCKING
     working_dir: ${ROOT_DIR:?err}
     entrypoint: composer
 
