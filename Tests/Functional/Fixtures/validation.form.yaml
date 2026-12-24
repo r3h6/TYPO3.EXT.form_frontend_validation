@@ -99,6 +99,22 @@ renderables:
             options:
               minimum: '2024-11-01'
               maximum: '2024-11-30'
+      - type: Date
+        identifier: date-relative
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: 'first day of january 2024'
+              maximum: '2024-11-30'
+      - type: Date
+        identifier: date-invalid
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: 'invalid'
+              maximum: '2024-11-30'
       - type: MultiCheckbox
         identifier: count
         label: Count

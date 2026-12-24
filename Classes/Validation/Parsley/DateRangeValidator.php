@@ -54,12 +54,20 @@ final class DateRangeValidator implements FrontendValidatorInterface
         FormElementUtility::addAttribute($formElement, 'data-parsley-errors-container', '#' . $formElement->getUniqueIdentifier() . '-errors');
     }
 
+    /**
+     * Supports relative dates like "today" or "-18 years" as TYPO3 v14 does.
+     * The form framework reports invalid dates itself on submit.
+     */
     private function createDate(?string $date): ?\DateTimeImmutable
     {
         if ($date === null || $date === '') {
             return null;
         }
-        return \DateTimeImmutable::createFromFormat(self::INPUT_FORMAT, $date)
-            ?: throw new \InvalidArgumentException(sprintf('The date "%s" does not match the format "%s".', $date, self::INPUT_FORMAT), 1798149600);
+        $absoluteDate = \DateTimeImmutable::createFromFormat(self::INPUT_FORMAT, $date);
+        if ($absoluteDate !== false) {
+            return $absoluteDate;
+        }
+        $timestamp = strtotime($date);
+        return $timestamp === false ? null : (new \DateTimeImmutable())->setTimestamp($timestamp);
     }
 }

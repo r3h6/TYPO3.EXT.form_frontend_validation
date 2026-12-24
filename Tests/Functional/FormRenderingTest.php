@@ -105,6 +105,15 @@ final class FormRenderingTest extends FunctionalTestCase
             'data-parsley-range' => '[2024-11-01, 2024-11-30]',
             'data-parsley-range-message' => 'You must select a date after 01.11.2024. You must select a date before 30.11.2024.',
         ]];
+        yield 'DateRange with relative date' => ['date-relative', [
+            'data-parsley-range' => '[2024-01-01, 2024-11-30]',
+            'data-parsley-range-message' => 'You must select a date after 01.01.2024. You must select a date before 30.11.2024.',
+        ]];
+        yield 'DateRange with invalid date' => ['date-invalid', [
+            'data-parsley-range' => '',
+            'data-parsley-min' => '',
+            'data-parsley-max' => '2024-11-30',
+        ]];
         yield 'Count' => ['count-0', [
             'data-parsley-mincheck' => '2',
             'data-parsley-maxcheck' => '3',
