@@ -74,6 +74,15 @@ final class FormRenderingTest extends FunctionalTestCase
             'data-parsley-length' => '[5, 10]',
             'data-parsley-length-message' => 'Your text must be a minimum of 5 characters in length and no longer than 10.',
         ]];
+        yield 'StringLength with minimum' => ['length-minimum', [
+            'data-parsley-length' => '',
+            'data-parsley-minlength' => '5',
+            'data-parsley-minlength-message' => 'You must enter text which is longer than 5 characters.',
+        ]];
+        yield 'StringLength with maximum' => ['length-maximum', [
+            'data-parsley-maxlength' => '10',
+            'data-parsley-maxlength-message' => 'You must enter text which is no longer than 10 characters.',
+        ]];
         yield 'Alphanumeric' => ['alphanumeric', ['data-parsley-type' => 'alphanum']];
         yield 'RegularExpression' => ['regex', ['data-parsley-pattern' => '/zzz/']];
         yield 'Integer' => ['integer', ['data-parsley-type' => 'integer']];
@@ -96,6 +105,17 @@ final class FormRenderingTest extends FunctionalTestCase
         yield 'Count' => ['count-0', [
             'data-parsley-mincheck' => '2',
             'data-parsley-maxcheck' => '3',
+            'data-parsley-mincheck-message' => 'You must select between 2 to 3 elements.',
+            'data-parsley-maxcheck-message' => 'You must select between 2 to 3 elements.',
+        ]];
+        yield 'Count with minimum' => ['count-minimum-0', [
+            'data-parsley-mincheck' => '2',
+            'data-parsley-maxcheck' => '',
+            'data-parsley-mincheck-message' => 'You must select between 2 to ∞ elements.',
+        ]];
+        yield 'Count with maximum' => ['count-maximum-0', [
+            'data-parsley-maxcheck' => '3',
+            'data-parsley-maxcheck-message' => 'You must select between 0 to 3 elements.',
         ]];
         yield 'AdvancedPassword' => ['password', ['data-parsley-equalto' => '#validation-1-password-confirmation']];
     }
