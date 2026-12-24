@@ -1,0 +1,4 @@
+name: form-frontend-validation/constraint-validation
+label: "Form Frontend Validation: Constraint Validation API"
+dependencies:
+  - typo3/form
