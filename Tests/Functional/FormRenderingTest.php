@@ -48,26 +48,18 @@ final class FormRenderingTest extends FunctionalTestCase
         ]);
     }
 
-    /**
-     * @param array<string, string> $expectedAttributes
-     */
     #[Test]
-    #[DataProvider('validatorAttributesProvider')]
-    public function validatorIsRenderedAsParsleyAttributes(string $element, array $expectedAttributes): void
+    public function validatorsAreRenderedAsParsleyAttributes(): void
     {
         $this->setUpSiteWithStaticTemplates();
 
-        $input = $this->findOne($this->renderPage(), sprintf('//*[@id="validation-1-%s"]', $element));
-
-        foreach ($expectedAttributes as $name => $value) {
-            self::assertSame($value, $input->getAttribute($name), $name);
-        }
+        $this->assertAttributes(self::parsleyAttributes(), $this->renderPage());
     }
 
     /**
      * @return \Generator<string, array{string, array<string, string>}>
      */
-    public static function validatorAttributesProvider(): \Generator
+    private static function parsleyAttributes(): \Generator
     {
         yield 'NotEmpty' => ['required', [
             'data-parsley-required' => 'true',
@@ -212,26 +204,18 @@ final class FormRenderingTest extends FunctionalTestCase
         self::assertStringNotContainsString('.parsley-errors-list', (string)$page->document->textContent);
     }
 
-    /**
-     * @param array<string, string> $expectedAttributes
-     */
     #[Test]
-    #[DataProvider('constraintAttributesProvider')]
-    public function validatorIsRenderedAsConstraintAttributes(string $element, array $expectedAttributes): void
+    public function validatorsAreRenderedAsConstraintAttributes(): void
     {
         $this->setUpSiteWithConstraintValidationTemplates();
 
-        $input = $this->findOne($this->renderPage(), sprintf('//*[@id="validation-1-%s"]', $element));
-
-        foreach ($expectedAttributes as $name => $value) {
-            self::assertSame($value, $input->getAttribute($name), $name);
-        }
+        $this->assertAttributes(self::constraintAttributes(), $this->renderPage());
     }
 
     /**
      * @return \Generator<string, array{string, array<string, string>}>
      */
-    public static function constraintAttributesProvider(): \Generator
+    private static function constraintAttributes(): \Generator
     {
         yield 'NotEmpty' => ['required', [
             'required' => 'required',
@@ -351,6 +335,21 @@ final class FormRenderingTest extends FunctionalTestCase
 
         $this->setUpSiteWithStaticTemplates();
         self::assertNotCount(0, $this->query($this->renderPage(), '//*[@data-parsley-required]'));
+    }
+
+    /**
+     * Checks all elements on one page, because rendering it for each of them is slow.
+     *
+     * @param iterable<string, array{string, array<string, string>}> $expectations
+     */
+    private function assertAttributes(iterable $expectations, \DOMXPath $page): void
+    {
+        foreach ($expectations as $case => [$element, $expectedAttributes]) {
+            $input = $this->findOne($page, sprintf('//*[@id="validation-1-%s"]', $element));
+            foreach ($expectedAttributes as $name => $value) {
+                self::assertSame($value, $input->getAttribute($name), $case . ': ' . $name);
+            }
+        }
     }
 
     private function setUpSiteWithoutFrontendValidation(): void
