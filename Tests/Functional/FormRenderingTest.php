@@ -191,6 +191,7 @@ final class FormRenderingTest extends FunctionalTestCase
 
         $this->findOne($page, '//*[@id="validation-1-required" and @data-parsley-required]');
         $this->findOne($page, '//script[contains(@src, "jquery.min.js")]/following::script[contains(@src, "parsley.min.js")]');
+        self::assertCount(0, $this->query($page, '//script[@external or @disablecompression or @excludefromconcatenation]'));
         self::assertStringContainsString('.parsley-errors-list', (string)$page->document->textContent);
     }
 
