@@ -211,6 +211,26 @@ final class FormRenderingTest extends FunctionalTestCase
         self::assertStringNotContainsString('.parsley-errors-list', (string)$page->document->textContent);
     }
 
+    #[Test]
+    public function validatorsOfPreviouslyRenderedFormAreNotReused(): void
+    {
+        $this->setUpSiteWithoutFrontendValidation();
+        self::assertCount(0, $this->query($this->renderPage(), '//*[@data-parsley-required]'));
+
+        $this->setUpSiteWithStaticTemplates();
+        self::assertNotCount(0, $this->query($this->renderPage(), '//*[@data-parsley-required]'));
+    }
+
+    private function setUpSiteWithoutFrontendValidation(): void
+    {
+        $this->writeSite([]);
+        $this->setUpFrontendRootPage(1, [
+            'EXT:form/Configuration/TypoScript/setup.typoscript',
+            self::FIXTURES . 'page.typoscript',
+        ]);
+        $this->allowFixtureForms();
+    }
+
     private function setUpSiteWithStaticTemplates(): void
     {
         $this->writeSite([]);
