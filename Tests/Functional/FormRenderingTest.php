@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -136,6 +137,43 @@ final class FormRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function fieldKeepsAccessibleMarkupOfTypo3V14(): void
+    {
+        if ((new Typo3Version())->getMajorVersion() < 14) {
+            self::markTestSkipped('TYPO3 v13 renders the legacy markup.');
+        }
+        $this->setUpSiteWithStaticTemplates();
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//label[@for="validation-1-required"]/span[@class="required"]');
+        $this->findOne($page, '//*[@id="validation-1-required-desc" and text()="Some description"]');
+        $this->findOne($page, '//fieldset[legend[normalize-space()="Count"]]//*[@id="validation-1-count-0"]');
+        $this->findOne($page, '//fieldset//*[@id="validation-1-count-errors"]');
+    }
+
+    #[Test]
+    #[DataProvider('invalidElementsProvider')]
+    public function submittedFormRendersOneErrorContainerPerField(string $element): void
+    {
+        $this->setUpSiteWithStaticTemplates();
+
+        $page = $this->submitInvalidForm();
+
+        $this->findOne($page, sprintf('//*[@id="validation-1-%s-errors"]', $element));
+        $this->findOne($page, sprintf('//*[@role="alert" and (@id="validation-1-%1$s-errors" or following-sibling::*[@id="validation-1-%1$s-errors"])]', $element));
+    }
+
+    /**
+     * @return \Generator<string, array{string}>
+     */
+    public static function invalidElementsProvider(): \Generator
+    {
+        yield 'field' => ['required'];
+        yield 'fieldset' => ['count'];
+    }
+
+    #[Test]
     public function siteSetAddsValidationAndAssets(): void
     {
         $this->setUpSiteWithSet([]);
@@ -220,9 +258,25 @@ final class FormRenderingTest extends FunctionalTestCase
         return $path;
     }
 
-    private function renderPage(): \DOMXPath
+    private function submitInvalidForm(): \DOMXPath
     {
-        $response = $this->executeFrontendSubRequest(new InternalRequest('https://example.com/'));
+        $page = $this->renderPage();
+        $form = $this->findOne($page, '//form[@data-parsley-validate]');
+        $fields = [urlencode('tx_form_formframework[validation-1][count][]') . '=a'];
+        foreach ($this->query($page, '//form//input[not(@type="checkbox") and not(contains(@name, "[count"))]') as $input) {
+            self::assertInstanceOf(\DOMElement::class, $input);
+            $fields[] = urlencode($input->getAttribute('name')) . '=' . urlencode($input->getAttribute('value'));
+        }
+        $request = (new InternalRequest('https://example.com' . $form->getAttribute('action')))
+            ->withMethod('POST')
+            ->withHeader('Content-Type', 'application/x-www-form-urlencoded');
+        $request->getBody()->write(implode('&', $fields));
+        return $this->renderPage($request);
+    }
+
+    private function renderPage(InternalRequest $request = new InternalRequest('https://example.com/')): \DOMXPath
+    {
+        $response = $this->executeFrontendSubRequest($request);
         self::assertSame(200, $response->getStatusCode());
         $document = new \DOMDocument();
         $document->loadHTML((string)$response->getBody(), LIBXML_NOERROR);
