@@ -46,6 +46,8 @@ The extension supports TYPO3 v12 and v13. To check the other version, copy the
 project to a temporary directory and run
 `composer require typo3/cms-core:^12.4` there, so `composer.json` stays
 unchanged.
+Composer 2.9 and later block v12 because of security advisories; set
+`COMPOSER_NO_SECURITY_BLOCKING=1` for that command.
 
 ## Workflow
 
