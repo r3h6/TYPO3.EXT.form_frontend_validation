@@ -81,8 +81,17 @@ final class FormRenderingTest extends FunctionalTestCase
         yield 'EmailAddress' => ['email', ['data-parsley-type' => 'email']];
         yield 'Number' => ['number', ['data-parsley-type' => 'number']];
         yield 'NumberRange' => ['range', ['data-parsley-range' => '[5, 10]']];
-        yield 'DateRange' => ['date', [
+        yield 'DateRange with maximum' => ['date-maximum', [
+            'data-parsley-max' => '2024-11-30',
             'data-parsley-max-message' => 'You must select a date before 30.11.2024.',
+        ]];
+        yield 'DateRange with minimum' => ['date-minimum', [
+            'data-parsley-min' => '2024-11-01',
+            'data-parsley-min-message' => 'You must select a date after 01.11.2024.',
+        ]];
+        yield 'DateRange with minimum and maximum' => ['date-range', [
+            'data-parsley-range' => '[2024-11-01, 2024-11-30]',
+            'data-parsley-range-message' => 'You must select a date after 01.11.2024. You must select a date before 30.11.2024.',
         ]];
         yield 'Count' => ['count-0', [
             'data-parsley-mincheck' => '2',

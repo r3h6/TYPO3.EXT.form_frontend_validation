@@ -22,30 +22,44 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class DateRangeValidator implements FrontendValidatorInterface
 {
+    /**
+     * Format of the validator options and of the value of HTML date inputs.
+     */
+    private const INPUT_FORMAT = 'Y-m-d';
+
     public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         $options = $validator->getOptions();
 
-        $dateFormat = $formElement->getProperties()['displayFormat'] ?? 'Y-m-d';
-        $minDate = $options['minimum'] ? \DateTime::createFromFormat('Y-m-d', $options['minimum'])->format($dateFormat) : null; // @phpstan-ignore-line
-        $maxDate = $options['maximum'] ? \DateTime::createFromFormat('Y-m-d', $options['maximum'])->format($dateFormat) : null; // @phpstan-ignore-line
+        $minDate = $this->createDate($options['minimum']);
+        $maxDate = $this->createDate($options['maximum']);
 
-        $minError = FormElementUtility::getErrorMessage($formElement, 1521293687, [$minDate]);
-        $maxError = FormElementUtility::getErrorMessage($formElement, 1521293686, [$maxDate]);
+        $displayFormat = $formElement->getProperties()['displayFormat'] ?? self::INPUT_FORMAT;
+        $minError = FormElementUtility::getErrorMessage($formElement, 1521293687, [$minDate?->format($displayFormat)]);
+        $maxError = FormElementUtility::getErrorMessage($formElement, 1521293686, [$maxDate?->format($displayFormat)]);
 
         if ($minDate && $maxDate) {
-            FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%s, %s]', $minDate, $maxDate));
+            FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%s, %s]', $minDate->format(self::INPUT_FORMAT), $maxDate->format(self::INPUT_FORMAT)));
             FormElementUtility::addAttribute($formElement, 'data-parsley-range-message', $minError . ' ' . $maxError);
         } elseif ($minDate) {
-            FormElementUtility::addAttribute($formElement, 'data-parsley-min', $minDate);
+            FormElementUtility::addAttribute($formElement, 'data-parsley-min', $minDate->format(self::INPUT_FORMAT));
             FormElementUtility::addAttribute($formElement, 'data-parsley-min-message', $minError);
             $formElement->setProperty('fluidAdditionalAttributes', ['max' => null]);
         } elseif ($maxDate) {
-            FormElementUtility::addAttribute($formElement, 'data-parsley-max', $maxDate);
+            FormElementUtility::addAttribute($formElement, 'data-parsley-max', $maxDate->format(self::INPUT_FORMAT));
             FormElementUtility::addAttribute($formElement, 'data-parsley-max-message', $maxError);
             $formElement->setProperty('fluidAdditionalAttributes', ['min' => null]);
         }
         FormElementUtility::addAttribute($formElement, 'data-parsley-trigger', 'change');
         FormElementUtility::addAttribute($formElement, 'data-parsley-errors-container', '#' . $formElement->getUniqueIdentifier() . '-errors');
+    }
+
+    private function createDate(?string $date): ?\DateTimeImmutable
+    {
+        if ($date === null || $date === '') {
+            return null;
+        }
+        return \DateTimeImmutable::createFromFormat(self::INPUT_FORMAT, $date)
+            ?: throw new \InvalidArgumentException(sprintf('The date "%s" does not match the format "%s".', $date, self::INPUT_FORMAT), 1798149600);
     }
 }
