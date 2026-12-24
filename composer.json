@@ -3,7 +3,6 @@
 	"description": "Frontend validation for the TYPO3 form framework.",
 	"license": "GPL-2.0-or-later",
 	"type": "typo3-cms-extension",
-	"authors": [],
 	"require": {
 		"php": "~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0",
 		"typo3/cms-core": "^12.4 || ^13.4",
@@ -50,7 +49,7 @@
 	},
 	"extra": {
 		"branch-alias": {
-			"dev-typo3-v13-compatibility": "3.0.x-dev"
+			"dev-v3-dev": "3.0.x-dev"
 		},
 		"typo3/cms": {
 			"extension-key": "form_frontend_validation",
