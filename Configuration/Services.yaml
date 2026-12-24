@@ -1,0 +1,14 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  R3H6\FormFrontendValidation\Hook\FormRenderableHook: ~
+
+  R3H6\FormFrontendValidation\EventListener\AddFrontendValidation:
+    tags:
+      # The event only exists in TYPO3 v14, so its name cannot be autoconfigured
+      - name: event.listener
+        identifier: form-frontend-validation/add-frontend-validation
+        event: TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent

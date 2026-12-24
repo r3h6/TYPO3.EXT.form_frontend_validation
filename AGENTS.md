@@ -42,7 +42,12 @@ composer ci:tests:unit
 composer ci:tests:functional
 ```
 
-The extension supports TYPO3 v13.
+The extension supports TYPO3 v13 and v14. To check the other version, copy the
+project to a temporary directory and run
+`composer require typo3/cms-core:^13.4` there, so `composer.json` stays
+unchanged.
+
+The version in `composer.json` and `ext_emconf.php` must match the release tag.
 
 ## Workflow
 
