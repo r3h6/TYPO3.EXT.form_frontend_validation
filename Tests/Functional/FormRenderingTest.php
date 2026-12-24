@@ -1,0 +1,222 @@
+<?php
+
+declare(strict_types=1);
+
+namespace R3H6\FormFrontendValidation\Tests\Functional;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Information\Typo3Version;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+
+/***
+ *
+ * This file is part of the "Form Frontend Validation" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ ***/
+
+final class FormRenderingTest extends FunctionalTestCase
+{
+    private const FIXTURES = 'EXT:form_frontend_validation/Tests/Functional/Fixtures/';
+    private const TYPOSCRIPT = 'EXT:form_frontend_validation/Configuration/TypoScript/Parsley/';
+
+    protected array $coreExtensionsToLoad = ['form'];
+
+    protected array $testExtensionsToLoad = ['r3h6/form-frontend-validation'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->getConnectionPool()->getConnectionForTable('pages')->insert('pages', [
+            'uid' => 1,
+            'pid' => 0,
+            'title' => 'Root',
+            'slug' => '/',
+            'doktype' => 1,
+            'is_siteroot' => 1,
+        ]);
+    }
+
+    /**
+     * @param array<string, string> $expectedAttributes
+     */
+    #[Test]
+    #[DataProvider('validatorAttributesProvider')]
+    public function validatorIsRenderedAsParsleyAttributes(string $element, array $expectedAttributes): void
+    {
+        $this->setUpSiteWithStaticTemplates();
+
+        $input = $this->findOne($this->renderPage(), sprintf('//*[@id="validation-1-%s"]', $element));
+
+        foreach ($expectedAttributes as $name => $value) {
+            self::assertSame($value, $input->getAttribute($name), $name);
+        }
+    }
+
+    /**
+     * @return \Generator<string, array{string, array<string, string>}>
+     */
+    public static function validatorAttributesProvider(): \Generator
+    {
+        yield 'NotEmpty' => ['required', [
+            'data-parsley-required' => 'true',
+            'data-parsley-required-message' => 'This field is mandatory.',
+            'data-parsley-errors-container' => '#validation-1-required-errors',
+        ]];
+        yield 'StringLength' => ['length', [
+            'data-parsley-length' => '[5, 10]',
+            'data-parsley-length-message' => 'Your text must be a minimum of 5 characters in length and no longer than 10.',
+        ]];
+        yield 'Alphanumeric' => ['alphanumeric', ['data-parsley-type' => 'alphanum']];
+        yield 'RegularExpression' => ['regex', ['data-parsley-pattern' => '/zzz/']];
+        yield 'Integer' => ['integer', ['data-parsley-type' => 'integer']];
+        yield 'Float' => ['float', ['data-parsley-pattern' => '([+-]{1})?[0-9]+\.[0-9]+']];
+        yield 'EmailAddress' => ['email', ['data-parsley-type' => 'email']];
+        yield 'Number' => ['number', ['data-parsley-type' => 'number']];
+        yield 'NumberRange' => ['range', ['data-parsley-range' => '[5, 10]']];
+        yield 'DateRange' => ['date', [
+            'data-parsley-max-message' => 'You must select a date before 30.11.2024.',
+        ]];
+        yield 'Count' => ['count-0', [
+            'data-parsley-mincheck' => '2',
+            'data-parsley-maxcheck' => '3',
+        ]];
+        yield 'AdvancedPassword' => ['password', ['data-parsley-equalto' => '#validation-1-password-confirmation']];
+    }
+
+    #[Test]
+    public function fieldIsRenderedWithErrorContainerAndCoreMarkup(): void
+    {
+        $this->setUpSiteWithStaticTemplates();
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//form[@data-parsley-validate]');
+        $this->findOne($page, '//*[@id="validation-1-required-errors"]');
+        $this->findOne($page, '//label[@for="validation-1-required" and @class="form-label"]');
+        $this->findOne($page, '//*[@class="form-text" and text()="Some description"]');
+    }
+
+    #[Test]
+    public function siteSetAddsValidationAndAssets(): void
+    {
+        $this->setUpSiteWithSet([]);
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//*[@id="validation-1-required" and @data-parsley-required]');
+        $this->findOne($page, '//script[contains(@src, "jquery.min.js")]/following::script[contains(@src, "parsley.min.js")]');
+        self::assertStringContainsString('.parsley-errors-list', (string)$page->document->textContent);
+    }
+
+    #[Test]
+    public function siteSetAssetsCanBeDisabled(): void
+    {
+        $this->setUpSiteWithSet([
+            'formFrontendValidation.parsley' => false,
+            'formFrontendValidation.jquery' => false,
+            'formFrontendValidation.styles' => false,
+        ]);
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//*[@id="validation-1-required" and @data-parsley-required]');
+        self::assertCount(0, $this->query($page, '//script[@src]'));
+        self::assertStringNotContainsString('.parsley-errors-list', (string)$page->document->textContent);
+    }
+
+    private function setUpSiteWithStaticTemplates(): void
+    {
+        $this->writeSite([]);
+        $this->setUpFrontendRootPage(1, [
+            'EXT:form/Configuration/TypoScript/setup.typoscript',
+            self::TYPOSCRIPT . 'setup.typoscript',
+            self::TYPOSCRIPT . 'jQuery/setup.typoscript',
+            self::TYPOSCRIPT . 'JavaScript/setup.typoscript',
+            self::TYPOSCRIPT . 'Styles/setup.typoscript',
+            self::FIXTURES . 'page.typoscript',
+        ]);
+        $this->allowFixtureForms();
+    }
+
+    /**
+     * @param array<string, bool> $settings
+     */
+    private function setUpSiteWithSet(array $settings): void
+    {
+        if ((new Typo3Version())->getMajorVersion() < 13) {
+            self::markTestSkipped('Site sets require TYPO3 v13.');
+        }
+        $sitePath = $this->writeSite([
+            'dependencies' => ['form-frontend-validation/parsley'],
+            'settings' => $settings,
+        ]);
+        GeneralUtility::writeFile($sitePath . '/setup.typoscript', "@import '" . self::FIXTURES . "page.typoscript'\n" . $this->fixtureFormsTypoScript());
+    }
+
+    private function allowFixtureForms(): void
+    {
+        $this->addTypoScriptToTemplateRecord(1, $this->fixtureFormsTypoScript());
+    }
+
+    private function fixtureFormsTypoScript(): string
+    {
+        return 'plugin.tx_form.settings.yamlConfigurations.99 = ' . self::FIXTURES . "form.yaml\n";
+    }
+
+    /**
+     * @param array<string, mixed> $configuration
+     */
+    private function writeSite(array $configuration): string
+    {
+        $path = $this->instancePath . '/typo3conf/sites/test';
+        GeneralUtility::mkdir_deep($path);
+        GeneralUtility::writeFile($path . '/config.yaml', Yaml::dump($configuration + [
+            'rootPageId' => 1,
+            'base' => 'https://example.com/',
+            'languages' => [[
+                'languageId' => 0,
+                'title' => 'English',
+                'locale' => 'en_US.UTF-8',
+                'base' => '/',
+            ]],
+        ], 5));
+        $this->get(CacheManager::class)->flushCaches();
+        return $path;
+    }
+
+    private function renderPage(): \DOMXPath
+    {
+        $response = $this->executeFrontendSubRequest(new InternalRequest('https://example.com/'));
+        self::assertSame(200, $response->getStatusCode());
+        $document = new \DOMDocument();
+        $document->loadHTML((string)$response->getBody(), LIBXML_NOERROR);
+        return new \DOMXPath($document);
+    }
+
+    private function findOne(\DOMXPath $page, string $expression): \DOMElement
+    {
+        $nodes = $this->query($page, $expression);
+        self::assertCount(1, $nodes, $expression);
+        $node = $nodes->item(0);
+        self::assertInstanceOf(\DOMElement::class, $node);
+        return $node;
+    }
+
+    /**
+     * @return \DOMNodeList<\DOMNode>
+     */
+    private function query(\DOMXPath $page, string $expression): \DOMNodeList
+    {
+        $nodes = $page->query($expression);
+        self::assertInstanceOf(\DOMNodeList::class, $nodes);
+        return $nodes;
+    }
+}

@@ -41,3 +41,6 @@ jobs:
 
       - name: Unit tests
         run: ./Build/Scripts/runTests.sh composer ci:tests:unit
+
+      - name: Functional tests
+        run: ./Build/Scripts/runTests.sh composer ci:tests:functional

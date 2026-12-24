@@ -65,6 +65,7 @@
 		"ci:php:lint": "find *.php Classes/ Tests/ Configuration Tests -name '*.php' -print0 | xargs -0 -n 1 -P 4 php -l",
 		"ci:php:md": "phpmd Classes/ text phpmd-ruleset.xml",
 		"ci:php:stan": "phpstan analyse",
+		"ci:tests:functional": "typo3DatabaseDriver=${typo3DatabaseDriver:-pdo_sqlite} phpunit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/FunctionalTests.xml Tests/Functional/",
 		"ci:tests:unit": "phpunit -c .Build/vendor/typo3/testing-framework/Resources/Core/Build/UnitTests.xml Tests/Unit/",
 		"ci:ts:lint": "typoscript-lint -c typoscript-lint.yml --ansi -n --fail-on-warnings -vvv",
 		"fix:composer:normalize": "@composer normalize --no-check-lock",

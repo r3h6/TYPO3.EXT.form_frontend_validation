@@ -1,0 +1,88 @@
+type: Form
+identifier: validation
+label: Validation
+prototypeName: standard
+renderables:
+  - type: Page
+    identifier: page-1
+    renderables:
+      - type: Text
+        identifier: required
+        label: Required
+        properties:
+          elementDescription: 'Some description'
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: length
+        label: Length
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Text
+        identifier: alphanumeric
+        label: Alphanumeric
+        validators:
+          - identifier: Alphanumeric
+      - type: Text
+        identifier: regex
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: /zzz/
+      - type: Text
+        identifier: integer
+        label: Integer
+        validators:
+          - identifier: Integer
+      - type: Text
+        identifier: float
+        label: Float
+        validators:
+          - identifier: Float
+      - type: Email
+        identifier: email
+        label: Email
+        validators:
+          - identifier: EmailAddress
+      - type: Number
+        identifier: number
+        label: Number
+        validators:
+          - identifier: Number
+      - type: Number
+        identifier: range
+        label: Range
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Date
+        identifier: date
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: ''
+              maximum: '2024-11-30'
+      - type: MultiCheckbox
+        identifier: count
+        label: Count
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
+              maximum: '3'
+      - type: AdvancedPassword
+        identifier: password
+        label: Password
