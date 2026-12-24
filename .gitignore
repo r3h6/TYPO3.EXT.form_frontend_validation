@@ -9,3 +9,4 @@
 .ddev/**/*phpmyadmin*
 .ddev/**/*assistant-claude*
 .ddev/**/*gitleaks*
+/node_modules/

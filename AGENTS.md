@@ -40,7 +40,10 @@ composer ci:php:md
 composer ci:ts:lint
 composer ci:tests:unit
 composer ci:tests:functional
+npm test
 ```
+
+`npm test` runs the browser tests of the JavaScript, run `npm ci` once before.
 
 The extension supports TYPO3 v13 and v14. To check the other version, copy the
 project to a temporary directory and run

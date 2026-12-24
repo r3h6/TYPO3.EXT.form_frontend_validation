@@ -1,0 +1,20 @@
+categories:
+  FormFrontendValidation:
+    label: 'Form frontend validation'
+  FormFrontendValidation.assets:
+    label: 'Assets'
+    parent: FormFrontendValidation
+
+settings:
+  formFrontendValidation.constraintValidation.script:
+    label: 'Script'
+    category: FormFrontendValidation.assets
+    description: 'Include the validation script'
+    type: bool
+    default: 1
+  formFrontendValidation.constraintValidation.styles:
+    label: 'Styles'
+    category: FormFrontendValidation.assets
+    description: 'Include default styles'
+    type: bool
+    default: 1

@@ -29,6 +29,7 @@ final class FormRenderingTest extends FunctionalTestCase
 {
     private const FIXTURES = 'EXT:form_frontend_validation/Tests/Functional/Fixtures/';
     private const TYPOSCRIPT = 'EXT:form_frontend_validation/Configuration/TypoScript/Parsley/';
+    private const CONSTRAINT_VALIDATION_TYPOSCRIPT = 'EXT:form_frontend_validation/Configuration/TypoScript/ConstraintValidation/';
 
     protected array $coreExtensionsToLoad = ['form'];
 
@@ -211,6 +212,137 @@ final class FormRenderingTest extends FunctionalTestCase
         self::assertStringNotContainsString('.parsley-errors-list', (string)$page->document->textContent);
     }
 
+    /**
+     * @param array<string, string> $expectedAttributes
+     */
+    #[Test]
+    #[DataProvider('constraintAttributesProvider')]
+    public function validatorIsRenderedAsConstraintAttributes(string $element, array $expectedAttributes): void
+    {
+        $this->setUpSiteWithConstraintValidationTemplates();
+
+        $input = $this->findOne($this->renderPage(), sprintf('//*[@id="validation-1-%s"]', $element));
+
+        foreach ($expectedAttributes as $name => $value) {
+            self::assertSame($value, $input->getAttribute($name), $name);
+        }
+    }
+
+    /**
+     * @return \Generator<string, array{string, array<string, string>}>
+     */
+    public static function constraintAttributesProvider(): \Generator
+    {
+        yield 'NotEmpty' => ['required', [
+            'required' => 'required',
+            'data-validation-id' => 'validation-1-required',
+            'data-validation-required' => 'This field is mandatory.',
+        ]];
+        yield 'NotEmpty on checkbox group' => ['count-required-0', [
+            'required' => '',
+            'data-validation-id' => 'validation-1-count-required',
+            'data-validation-required' => 'This field is mandatory.',
+        ]];
+        yield 'StringLength' => ['length', [
+            'minlength' => '5',
+            'maxlength' => '10',
+            'data-validation-length' => 'Your text must be a minimum of 5 characters in length and no longer than 10.',
+        ]];
+        yield 'StringLength with minimum' => ['length-minimum', [
+            'minlength' => '5',
+            'maxlength' => '',
+            'data-validation-length' => 'You must enter text which is longer than 5 characters.',
+        ]];
+        yield 'StringLength with maximum' => ['length-maximum', [
+            'minlength' => '',
+            'maxlength' => '10',
+            'data-validation-length' => 'You must enter text which is no longer than 10 characters.',
+        ]];
+        yield 'Alphanumeric' => ['alphanumeric', ['data-validation-alphanumeric' => 'You can only enter letters or digits.']];
+        yield 'RegularExpression' => ['regex', [
+            'data-validation-pattern' => 'zzz',
+            'data-validation-pattern-flags' => '',
+            'data-validation-pattern-message' => 'You must enter a valid value. Please refer to the description of this field.',
+        ]];
+        yield 'RegularExpression not supported by JavaScript' => ['regex-unsupported', ['data-validation-pattern' => '']];
+        yield 'Integer' => ['integer', ['data-validation-integer' => 'You must enter a valid number.']];
+        yield 'Float' => ['float', ['data-validation-float' => 'You must enter a valid floating point number.']];
+        yield 'EmailAddress' => ['text-email', ['data-validation-email' => 'You must enter a valid email address.']];
+        yield 'Number' => ['number', [
+            'step' => 'any',
+            'data-validation-number' => 'You must enter a valid number.',
+        ]];
+        yield 'Number with step' => ['number-step', ['step' => '5']];
+        yield 'NumberRange' => ['text-range', [
+            'min' => '5',
+            'max' => '10',
+            'data-validation-number' => 'You must enter a valid number.',
+            'data-validation-min' => 'You must enter a valid number between 5 and 10.',
+            'data-validation-max' => 'You must enter a valid number between 5 and 10.',
+        ]];
+        yield 'DateRange' => ['date-range', [
+            'min' => '2024-11-01',
+            'max' => '2024-11-30',
+            'data-validation-min' => 'You must select a date after 01.11.2024.',
+            'data-validation-max' => 'You must select a date before 30.11.2024.',
+        ]];
+        yield 'DateRange with maximum' => ['date-maximum', [
+            'min' => '',
+            'max' => '2024-11-30',
+        ]];
+        yield 'DateRange with relative date' => ['date-relative', ['min' => '2024-01-01']];
+        yield 'DateRange with invalid date' => ['date-invalid', [
+            'min' => '',
+            'max' => '2024-11-30',
+        ]];
+        yield 'Count' => ['count-0', [
+            'data-validation-count-min' => '2',
+            'data-validation-count-max' => '3',
+            'data-validation-count' => 'You must select between 2 to 3 elements.',
+        ]];
+        yield 'Count with minimum' => ['count-minimum-0', [
+            'data-validation-count-max' => '',
+            'data-validation-count' => 'You must select between 2 to ∞ elements.',
+        ]];
+        yield 'Count with maximum' => ['count-maximum-0', [
+            'data-validation-count-min' => '',
+            'data-validation-count' => 'You must select between 0 to 3 elements.',
+        ]];
+        yield 'AdvancedPassword' => ['password', [
+            'data-validation-id' => 'validation-1-password',
+            'data-validation-confirmation' => 'Password does not match confirmation',
+        ]];
+    }
+
+    #[Test]
+    public function constraintValidationSiteSetAddsValidationAndAssets(): void
+    {
+        $this->setUpSiteWithSet([], 'form-frontend-validation/constraint-validation');
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//form[@data-validation and not(@data-parsley-validate)]');
+        $this->findOne($page, '//*[@id="validation-1-required" and @data-validation-required and not(@data-parsley-required)]');
+        $this->findOne($page, '//script[@src and @defer]');
+        $this->findOne($page, '//script[contains(@src, "ConstraintValidation.js")]');
+        self::assertStringContainsString('.form-validation-error', (string)$page->document->textContent);
+    }
+
+    #[Test]
+    public function constraintValidationSiteSetAssetsCanBeDisabled(): void
+    {
+        $this->setUpSiteWithSet([
+            'formFrontendValidation.constraintValidation.script' => false,
+            'formFrontendValidation.constraintValidation.styles' => false,
+        ], 'form-frontend-validation/constraint-validation');
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//form[@data-validation]');
+        self::assertCount(0, $this->query($page, '//script[@src]'));
+        self::assertStringNotContainsString('.form-validation-error', (string)$page->document->textContent);
+    }
+
     #[Test]
     public function validatorsOfPreviouslyRenderedFormAreNotReused(): void
     {
@@ -226,6 +358,17 @@ final class FormRenderingTest extends FunctionalTestCase
         $this->writeSite([]);
         $this->setUpFrontendRootPage(1, [
             'EXT:form/Configuration/TypoScript/setup.typoscript',
+            self::FIXTURES . 'page.typoscript',
+        ]);
+        $this->allowFixtureForms();
+    }
+
+    private function setUpSiteWithConstraintValidationTemplates(): void
+    {
+        $this->writeSite([]);
+        $this->setUpFrontendRootPage(1, [
+            'EXT:form/Configuration/TypoScript/setup.typoscript',
+            self::CONSTRAINT_VALIDATION_TYPOSCRIPT . 'setup.typoscript',
             self::FIXTURES . 'page.typoscript',
         ]);
         $this->allowFixtureForms();
@@ -248,10 +391,10 @@ final class FormRenderingTest extends FunctionalTestCase
     /**
      * @param array<string, bool> $settings
      */
-    private function setUpSiteWithSet(array $settings): void
+    private function setUpSiteWithSet(array $settings, string $set = 'form-frontend-validation/parsley'): void
     {
         $sitePath = $this->writeSite([
-            'dependencies' => ['form-frontend-validation/parsley'],
+            'dependencies' => [$set],
             'settings' => $settings,
         ]);
         GeneralUtility::writeFile($sitePath . '/setup.typoscript', "@import '" . self::FIXTURES . "page.typoscript'\n" . $this->fixtureFormsTypoScript());

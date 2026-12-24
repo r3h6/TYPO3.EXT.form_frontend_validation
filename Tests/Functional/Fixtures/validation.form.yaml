@@ -158,3 +158,40 @@ renderables:
       - type: AdvancedPassword
         identifier: password
         label: Password
+      - type: MultiCheckbox
+        identifier: count-required
+        label: Count required
+        properties:
+          options:
+            a: A
+            b: B
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: text-email
+        label: Text email
+        validators:
+          - identifier: EmailAddress
+      - type: Text
+        identifier: text-range
+        label: Text range
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Number
+        identifier: number-step
+        label: Number with step
+        properties:
+          fluidAdditionalAttributes:
+            step: '5'
+        validators:
+          - identifier: Number
+      - type: Text
+        identifier: regex-unsupported
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: /z z/x

@@ -8,8 +8,12 @@
 
 Frontend validation for the TYPO3 form framework.
 
-Adds data attributes to form elements for the [Parsley](https://parsleyjs.org/) JavaScript form validation library.<br>
-Currently implemented validators:
+Validates the fields of a form in the browser with one of these variants:
+- [Parsley](https://parsleyjs.org/), a JavaScript form validation library that requires jQuery
+- [Constraint Validation API](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation#the_constraint_validation_api) of the browser with a small script of this extension, without external libraries
+
+Both variants show the error messages of the form framework. Currently
+implemented validators:
 - AdvancedPassword
 - AlphanumericValidator
 - CountValidator
@@ -32,7 +36,36 @@ $ composer req r3h6/form-frontend-validation
 
 ## Integration
 
-### Site set
+Choose one variant per site, only one of them can be active.
+
+### Constraint Validation API
+
+Add the set `form-frontend-validation/constraint-validation` to the
+dependencies of your site. It includes the script and the default styles. Each
+asset can be disabled in the site settings:
+- `formFrontendValidation.constraintValidation.script`
+- `formFrontendValidation.constraintValidation.styles`
+
+Without site sets, include following static templates:
+- Form Validation "Constraint Validation API"
+- Form Validation "Constraint Validation API JavaScript"
+- Form Validation "Constraint Validation API Styles" _(Optional)_
+
+No template changes are required. The script shows errors in the element with
+the id `{element.uniqueIdentifier}-errors` and creates it if it is missing.
+Invalid fields get the attribute `aria-invalid="true"`, created error elements
+the class `form-validation-error`.
+
+The server validates every value again. The browser leaves these cases to it:
+- Regular expressions with syntax or modifiers that JavaScript does not support
+- Regular expressions without the modifier `u` for values with characters
+  outside of ASCII
+- The length of texts that the user did not edit
+- File sizes and MIME types
+
+### Parsley
+
+#### Site set
 
 Add the set `form-frontend-validation/parsley` to the dependencies of your site.
 It includes Parsley, jQuery and the default styles. Each asset can be disabled
@@ -41,7 +74,7 @@ in the site settings:
 - `formFrontendValidation.jquery`
 - `formFrontendValidation.styles`
 
-### Static templates
+#### Static templates
 
 Include in your TypoScript template following static templates:
 - Form Validation "Parsley"
@@ -49,7 +82,7 @@ Include in your TypoScript template following static templates:
 - Form Validation "Parsley JavaScript" _(Optional)_
 - Form Validation "Parsley Styles" _(Optional)_
 
-### Templates
+#### Templates
 
 New template paths will be added to the form framework on key 110.
 If you changed the form field partial template you must add following HTML code to your partial:
