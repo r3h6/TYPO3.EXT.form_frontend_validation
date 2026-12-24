@@ -57,6 +57,15 @@ If you changed the form field partial template you must add following HTML code 
 <span id="{element.uniqueIdentifier}-errors" class="error form-text"></span>
 ```
 
+In TYPO3 v14 the partial is named `Field.fluid.html`. The form framework
+renders an element with the same id for server-side errors, so add the
+container only when there are none:
+```html
+<f:if condition="!{validationResults.flattenedErrors}">
+    <span id="{element.uniqueIdentifier}-errors" class="error form-text"></span>
+</f:if>
+```
+
 ## Upgrade
 
 ### From version 2 to 3
@@ -67,6 +76,9 @@ If you changed the form field partial template you must add following HTML code 
 - The field partial uses the CSS classes of the TYPO3 core templates:
   `form-label` instead of `control-label` and `form-text` instead of
   `help-block`. Adjust your styles if they rely on the old classes.
+- In TYPO3 v14 the field partial is based on the new core template. Adjust your
+  styles and custom partials to its markup, for example `fieldset` and `legend`
+  around checkbox groups.
 - `FormElementFrontendValidatorInterface` has been removed. Implement
   `FrontendValidatorInterface` instead.
 - The signature of `FrontendValidatorInterface::__invoke()` changed, the
