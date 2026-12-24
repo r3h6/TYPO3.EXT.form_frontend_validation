@@ -22,6 +22,20 @@ renderables:
               minimum: '5'
               maximum: '10'
       - type: Text
+        identifier: length-minimum
+        label: Length minimum
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'
+      - type: Text
+        identifier: length-maximum
+        label: Length maximum
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: '10'
+      - type: Text
         identifier: alphanumeric
         label: Alphanumeric
         validators:
@@ -98,6 +112,32 @@ renderables:
           - identifier: Count
             options:
               minimum: '2'
+              maximum: '3'
+      - type: MultiCheckbox
+        identifier: count-minimum
+        label: Count minimum
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
+      - type: MultiCheckbox
+        identifier: count-maximum
+        label: Count maximum
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
               maximum: '3'
       - type: AdvancedPassword
         identifier: password

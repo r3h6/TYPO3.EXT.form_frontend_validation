@@ -29,6 +29,11 @@ final class StringLengthValidator implements FrontendValidatorInterface
 
         $options = $validator->getOptions();
 
+        // The core validator defaults to PHP_INT_MAX when no maximum is configured.
+        if ($options['maximum'] === PHP_INT_MAX) {
+            $options['maximum'] = 0;
+        }
+
         if ($options['minimum'] && $options['maximum']) {
             FormElementUtility::addAttribute($formElement, 'data-parsley-length', sprintf('[%d, %d]', $options['minimum'], $options['maximum']));
             FormElementUtility::addAttribute($formElement, 'data-parsley-length-message', FormElementUtility::getErrorMessage($formElement, 1428504122, [$options['minimum'], $options['maximum']]));

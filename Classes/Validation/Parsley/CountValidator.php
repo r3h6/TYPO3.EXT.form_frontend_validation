@@ -29,6 +29,11 @@ final class CountValidator implements FrontendValidatorInterface
 
         $options = array_merge(['minimum' => 0, 'maximum' => 0], $validator->getOptions());
 
+        // The core validator defaults to PHP_INT_MAX when no maximum is configured.
+        if ($options['maximum'] === PHP_INT_MAX) {
+            $options['maximum'] = 0;
+        }
+
         if ($options['minimum'] && $options['maximum']) {
             FormElementUtility::addAttribute($formElement, 'data-parsley-mincheck', $options['minimum']);
             FormElementUtility::addAttribute($formElement, 'data-parsley-maxcheck', $options['maximum']);
