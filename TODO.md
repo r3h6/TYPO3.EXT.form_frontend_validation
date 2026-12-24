@@ -1,3 +1,4 @@
 # TODO
 
 - 2026-12-24: Support the form framework's `templateVariant: version2`. The field partial always renders `version1` markup. Found while testing v13 support.
+- 2026-12-24: Register the form YAML without TypoScript before supporting TYPO3 v15, which removes `yamlConfigurations`. The auto-discovery of v14.2 applies to all sites, so keep the opt-in per site. Found while adding v14 support.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace R3H6\FormFrontendValidation\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Cache\CacheManager;
@@ -21,6 +22,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  *
  ***/
 
+// TYPO3 v14 deprecates the registration of form YAML files in TypoScript
+#[IgnoreDeprecations]
 final class FormRenderingTest extends FunctionalTestCase
 {
     private const FIXTURES = 'EXT:form_frontend_validation/Tests/Functional/Fixtures/';

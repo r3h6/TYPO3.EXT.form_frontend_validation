@@ -1,4 +1,5 @@
 [![Latest Stable Version](https://poser.pugx.org/r3h6/form-frontend-validation/v/stable)](https://extensions.typo3.org/extension/form_frontend_validation/)
+[![TYPO3 14](https://img.shields.io/badge/TYPO3-14-green.svg?style=flat-square)](https://get.typo3.org/version/14)
 [![TYPO3 13](https://img.shields.io/badge/TYPO3-13-green.svg?style=flat-square)](https://get.typo3.org/version/13)
 [![Total Downloads](https://poser.pugx.org/r3h6/form-frontend-validation/d/total)](https://packagist.org/packages/r3h6/form-frontend-validation)
 [![Monthly Downloads](https://poser.pugx.org/r3h6/form-frontend-validation/d/monthly)](https://packagist.org/packages/r3h6/form-frontend-validation)
