@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace R3H6\FormFrontendValidation\Tests\Utility;
+namespace R3H6\FormFrontendValidation\Tests\Unit\Utility;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -25,10 +27,10 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 class FormElementUtilityTest extends UnitTestCase
 {
     /**
-     * @test
-     * @dataProvider getErrorMessageReturnsValidationErrorMessageProvider
      * @param string[]|null $arguments
      */
+    #[Test]
+    #[DataProvider('getErrorMessageReturnsValidationErrorMessageProvider')]
     public function getErrorMessageReturnsValidationErrorMessage(string $message, ?array $arguments, string $expected): void
     {
         $formElement = $this->createMock(FormElementInterface::class);
