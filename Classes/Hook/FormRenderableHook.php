@@ -23,11 +23,6 @@ use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 final class FormRenderableHook
 {
-    /**
-     * @var array<string, string>
-     */
-    protected static $availableFrontendValidators;
-
     public function beforeRendering(FormRuntime $formRuntime, RootRenderableInterface $renderable): void
     {
         if ($renderable instanceof FormElementInterface) {
@@ -57,18 +52,15 @@ final class FormRenderableHook
      */
     protected function getAvailableFrontendValidators(FormRuntime $formRuntime): array
     {
-        if (static::$availableFrontendValidators === null) {
-            $validatorsDefinition = $formRuntime->getFormDefinition()->getValidatorsDefinition();
-            $validators = [];
-            foreach ($validatorsDefinition as $validatorDefinition) {
-                if (isset($validatorDefinition['frontendValidation'])) {
-                    foreach ((array)$validatorDefinition['frontendValidation'] as $className) {
-                        $validators[(string)$validatorDefinition['implementationClassName']] = $className;
-                    }
+        $validatorsDefinition = $formRuntime->getFormDefinition()->getValidatorsDefinition();
+        $validators = [];
+        foreach ($validatorsDefinition as $validatorDefinition) {
+            if (isset($validatorDefinition['frontendValidation'])) {
+                foreach ((array)$validatorDefinition['frontendValidation'] as $className) {
+                    $validators[(string)$validatorDefinition['implementationClassName']] = $className;
                 }
             }
-            static::$availableFrontendValidators = $validators;
         }
-        return static::$availableFrontendValidators;
+        return $validators;
     }
 }
