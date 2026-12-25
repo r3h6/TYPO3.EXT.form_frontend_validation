@@ -9,8 +9,12 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Core\Information\Typo3Version;
+use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Form\Security\HashScope;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -132,6 +136,7 @@ final class FormRenderingTest extends FunctionalTestCase
             'data-parsley-maxcheck-message' => 'You must select between 0 to 3 elements.',
         ]];
         yield 'Count on file upload' => ['files', ['data-parsley-mincheck' => '']];
+        yield 'NotEmpty on file upload' => ['file', ['data-parsley-required' => 'true', 'required' => 'required']];
         yield 'AdvancedPassword' => ['password', ['data-parsley-equalto' => '#validation-1-password-confirmation']];
     }
 
@@ -183,6 +188,24 @@ final class FormRenderingTest extends FunctionalTestCase
     {
         yield 'field' => ['required'];
         yield 'fieldset' => ['count'];
+    }
+
+    #[Test]
+    public function uploadedFileIsNotRequiredAgain(): void
+    {
+        $this->setUpSiteWithStaticTemplates();
+        $page = $this->renderPage();
+        $name = 'tx_form_formframework[validation-1][file][submittedFile][resourcePointer]';
+        $request = $this->createSubmitRequest($page, [
+            urlencode($name) . '=' . urlencode($this->createResourcePointer()),
+            ...$this->getFieldValues($page),
+        ]);
+        $page = $this->renderPage($request);
+
+        $this->findOne($page, '//*[@id="validation-1-file-file-reference"]');
+        $input = $this->findOne($page, '//*[@id="validation-1-file"]');
+        self::assertFalse($input->hasAttribute('data-parsley-required'));
+        self::assertFalse($input->hasAttribute('required'));
     }
 
     #[Test]
@@ -444,17 +467,48 @@ final class FormRenderingTest extends FunctionalTestCase
     private function submitInvalidForm(): \DOMXPath
     {
         $page = $this->renderPage();
-        $form = $this->findOne($page, '//form[@data-parsley-validate]');
-        $fields = [urlencode('tx_form_formframework[validation-1][count][]') . '=a'];
-        foreach ($this->query($page, '//form//input[not(@type="checkbox") and not(contains(@name, "[count"))]') as $input) {
+        return $this->renderPage($this->createSubmitRequest($page, [
+            urlencode('tx_form_formframework[validation-1][count][]') . '=a',
+            ...$this->getFieldValues($page),
+        ]));
+    }
+
+    /**
+     * The form framework renders this value for files that are already uploaded.
+     */
+    private function createResourcePointer(): string
+    {
+        GeneralUtility::mkdir_deep($this->instancePath . '/fileadmin');
+        GeneralUtility::writeFile($this->instancePath . '/fileadmin/upload.txt', 'Text');
+        $file = $this->get(StorageRepository::class)->getDefaultStorage()?->getFile('/upload.txt');
+        self::assertInstanceOf(File::class, $file);
+        return $this->get(HashService::class)->appendHmac('file:' . $file->getUid(), HashScope::ResourcePointer->prefix());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getFieldValues(\DOMXPath $page): array
+    {
+        $fields = [];
+        foreach ($this->query($page, '//form//input[not(@type="checkbox") and not(@type="file") and not(contains(@name, "[count"))]') as $input) {
             self::assertInstanceOf(\DOMElement::class, $input);
             $fields[] = urlencode($input->getAttribute('name')) . '=' . urlencode($input->getAttribute('value'));
         }
+        return $fields;
+    }
+
+    /**
+     * @param list<string> $fields
+     */
+    private function createSubmitRequest(\DOMXPath $page, array $fields): InternalRequest
+    {
+        $form = $this->findOne($page, '//form[@data-parsley-validate]');
         $request = (new InternalRequest('https://example.com' . $form->getAttribute('action')))
             ->withMethod('POST')
             ->withHeader('Content-Type', 'application/x-www-form-urlencoded');
         $request->getBody()->write(implode('&', $fields));
-        return $this->renderPage($request);
+        return $request;
     }
 
     private function renderPage(InternalRequest $request = new InternalRequest('https://example.com/')): \DOMXPath

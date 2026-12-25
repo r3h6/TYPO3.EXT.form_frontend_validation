@@ -258,3 +258,12 @@ renderables:
           - identifier: Count
             options:
               minimum: '2'
+      - type: FileUpload
+        identifier: file
+        label: File
+        properties:
+          allowedMimeTypes: ['text/plain']
+          fluidAdditionalAttributes:
+            required: required
+        validators:
+          - identifier: NotEmpty
