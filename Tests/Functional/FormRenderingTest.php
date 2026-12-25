@@ -237,6 +237,69 @@ final class FormRenderingTest extends FunctionalTestCase
         self::assertStringNotContainsString('.parsley-errors-list', (string)$page->document->textContent);
     }
 
+    /**
+     * @param array<string, string> $colors
+     * @param list<string> $expectedDeclarations
+     */
+    #[Test]
+    #[DataProvider('colorsProvider')]
+    public function siteSetColorsAreAdjustable(string $set, string $staticTemplate, array $colors, array $expectedDeclarations): void
+    {
+        $this->setUpSiteWithSet($colors, $set);
+
+        $this->assertStyleDeclarations($expectedDeclarations, $this->renderPage());
+    }
+
+    /**
+     * @param array<string, string> $colors
+     * @param list<string> $expectedDeclarations
+     */
+    #[Test]
+    #[DataProvider('colorsProvider')]
+    public function staticTemplateColorsAreAdjustable(string $set, string $staticTemplate, array $colors, array $expectedDeclarations): void
+    {
+        $this->setUpSiteWithStaticStyles($staticTemplate, $colors);
+
+        $this->assertStyleDeclarations($expectedDeclarations, $this->renderPage());
+    }
+
+    /**
+     * @return \Generator<string, array{string, string, array<string, string>, list<string>}>
+     */
+    public static function colorsProvider(): \Generator
+    {
+        $parsley = ['form-frontend-validation/parsley', 'Parsley/Styles'];
+        yield 'Parsley with default colors' => [...$parsley, [], [
+            'color: #B94A48;',
+            'background-color: #F2DEDE;',
+            'border: 1px solid #EED3D7;',
+            'color: #B94A48;',
+        ]];
+        yield 'Parsley with custom colors' => [...$parsley, [
+            'formFrontendValidation.colors.text' => '#111111',
+            'formFrontendValidation.colors.background' => '#222222',
+            'formFrontendValidation.colors.border' => '#333333',
+        ], [
+            'color: #111111;',
+            'background-color: #222222;',
+            'border: 1px solid #333333;',
+            'color: #111111;',
+        ]];
+
+        $inlineErrors = ['form-frontend-validation/constraint-validation-inline', 'ConstraintValidationInline/Styles'];
+        yield 'Inline errors with default colors' => [...$inlineErrors, [], [
+            'border-color: #B94A48;',
+            'color: #B94A48;',
+        ]];
+        yield 'Inline errors with custom colors' => [...$inlineErrors, [
+            'formFrontendValidation.constraintValidationInline.colors.text' => '#111111',
+            'formFrontendValidation.constraintValidationInline.colors.border' => '#333333',
+        ], [
+            'border-color: #333333;',
+            'color: #111111;',
+        ]];
+    }
+
     #[Test]
     public function validatorsAreRenderedAsConstraintAttributes(): void
     {
@@ -399,6 +462,15 @@ final class FormRenderingTest extends FunctionalTestCase
         }
     }
 
+    /**
+     * @param list<string> $expectedDeclarations
+     */
+    private function assertStyleDeclarations(array $expectedDeclarations, \DOMXPath $page): void
+    {
+        preg_match_all('/^\s*((?:color|background-color|border|border-color): .+)$/m', (string)$page->document->textContent, $matches);
+        self::assertSame($expectedDeclarations, $matches[1]);
+    }
+
     private function setUpSiteWithoutFrontendValidation(): void
     {
         $this->writeSite([]);
@@ -435,7 +507,27 @@ final class FormRenderingTest extends FunctionalTestCase
     }
 
     /**
-     * @param array<string, bool> $settings
+     * @param array<string, string> $constants
+     */
+    private function setUpSiteWithStaticStyles(string $staticTemplate, array $constants): void
+    {
+        $this->writeSite([]);
+        $this->setUpFrontendRootPage(1, [
+            'EXT:form/Configuration/TypoScript/setup.typoscript',
+            self::FIXTURES . 'page.typoscript',
+        ], [
+            'include_static_file' => 'EXT:form_frontend_validation/Configuration/TypoScript/' . $staticTemplate,
+            'constants' => implode("\n", array_map(
+                static fn(string $name, string $value): string => $name . ' = ' . $value,
+                array_keys($constants),
+                $constants
+            )),
+        ]);
+        $this->allowFixtureForms();
+    }
+
+    /**
+     * @param array<string, bool|string> $settings
      */
     private function setUpSiteWithSet(array $settings, string $set = 'form-frontend-validation/parsley'): void
     {

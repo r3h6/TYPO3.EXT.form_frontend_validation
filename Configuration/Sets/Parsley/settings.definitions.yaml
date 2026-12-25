@@ -4,6 +4,9 @@ categories:
   FormFrontendValidation.assets:
     label: 'Assets'
     parent: FormFrontendValidation
+  FormFrontendValidation.colors:
+    label: 'Colors'
+    parent: FormFrontendValidation
 
 settings:
   formFrontendValidation.parsley:
@@ -24,3 +27,21 @@ settings:
     description: 'Include default styles'
     type: bool
     default: 1
+  formFrontendValidation.colors.text:
+    label: 'Text color'
+    category: FormFrontendValidation.colors
+    description: 'Color of the error messages and the text of invalid fields'
+    type: color
+    default: '#B94A48'
+  formFrontendValidation.colors.background:
+    label: 'Background color'
+    category: FormFrontendValidation.colors
+    description: 'Background color of invalid fields'
+    type: color
+    default: '#F2DEDE'
+  formFrontendValidation.colors.border:
+    label: 'Border color'
+    category: FormFrontendValidation.colors
+    description: 'Border color of invalid fields'
+    type: color
+    default: '#EED3D7'

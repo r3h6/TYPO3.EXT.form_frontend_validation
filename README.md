@@ -57,6 +57,11 @@ Without site sets, include following static templates in this order:
 - Form Validation "Constraint Validation API Inline Errors JavaScript" _(Optional)_
 - Form Validation "Constraint Validation API Inline Errors Styles" _(Optional)_
 
+The colors of the inline errors can be adjusted in the site settings or with the
+constant editor:
+- `formFrontendValidation.constraintValidationInline.colors.text`
+- `formFrontendValidation.constraintValidationInline.colors.border`
+
 Browsers do not submit a form if an invalid field is hidden with CSS, but can not
 show the native message for it. Use inline errors if your styles hide fields, for
 example for custom checkboxes.
@@ -108,6 +113,14 @@ Include in your TypoScript template following static templates:
 - Form Validation "Parsley JavaScript" _(Optional)_
 - Form Validation "Parsley Styles" _(Optional)_
 
+#### Colors
+
+The colors of the default styles can be adjusted in the site settings or with
+the constant editor:
+- `formFrontendValidation.colors.text`
+- `formFrontendValidation.colors.background`
+- `formFrontendValidation.colors.border`
+
 #### Templates
 
 New template paths will be added to the form framework on key 110.
@@ -138,6 +151,9 @@ container only when there are none:
 - In TYPO3 v14 the field partial is based on the new core template. Adjust your
   styles and custom partials to its markup, for example `fieldset` and `legend`
   around checkbox groups.
+- The default styles use constants for their colors. If you import the file
+  `Parsley/Styles/setup.typoscript` instead of including the static template,
+  import `constants.typoscript` of the same directory in your constants.
 - `FormElementFrontendValidatorInterface` has been removed. Implement
   `FrontendValidatorInterface` instead.
 - The signature of `FrontendValidatorInterface::__invoke()` changed, it

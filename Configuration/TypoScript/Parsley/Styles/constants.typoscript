@@ -1,0 +1,10 @@
+formFrontendValidation.colors {
+  # cat=form frontend validation/color/10; type=color; label=Color of the error messages and the text of invalid fields
+  text = #B94A48
+
+  # cat=form frontend validation/color/20; type=color; label=Background color of invalid fields
+  background = #F2DEDE
+
+  # cat=form frontend validation/color/30; type=color; label=Border color of invalid fields
+  border = #EED3D7
+}
