@@ -333,7 +333,7 @@ final class FormRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function constraintValidationSiteSetAddsValidationAndAssets(): void
+    public function constraintValidationSiteSetAddsValidationAndScript(): void
     {
         $this->setUpSiteWithSet([], 'form-frontend-validation/constraint-validation');
 
@@ -341,8 +341,20 @@ final class FormRenderingTest extends FunctionalTestCase
 
         $this->findOne($page, '//form[@data-validation and not(@data-parsley-validate)]');
         $this->findOne($page, '//*[@id="validation-1-required" and @data-validation-required and not(@data-parsley-required)]');
-        $this->findOne($page, '//script[@src and @defer]');
-        $this->findOne($page, '//script[contains(@src, "ConstraintValidation.js")]');
+        $this->findOne($page, '//script[@src]');
+        $this->findOne($page, '//script[contains(@src, "ConstraintValidation.js") and @defer]');
+        self::assertStringNotContainsString('.form-validation-error', (string)$page->document->textContent);
+    }
+
+    #[Test]
+    public function inlineErrorsSiteSetExtendsConstraintValidation(): void
+    {
+        $this->setUpSiteWithSet([], 'form-frontend-validation/constraint-validation-inline');
+
+        $page = $this->renderPage();
+
+        $this->findOne($page, '//form[@data-validation]');
+        $this->findOne($page, '//script[contains(@src, "ConstraintValidation.js") and @defer]/following::script[contains(@src, "ConstraintValidationInline.js") and @defer]');
         self::assertStringContainsString('.form-validation-error', (string)$page->document->textContent);
     }
 
@@ -351,8 +363,9 @@ final class FormRenderingTest extends FunctionalTestCase
     {
         $this->setUpSiteWithSet([
             'formFrontendValidation.constraintValidation.script' => false,
-            'formFrontendValidation.constraintValidation.styles' => false,
-        ], 'form-frontend-validation/constraint-validation');
+            'formFrontendValidation.constraintValidationInline.script' => false,
+            'formFrontendValidation.constraintValidationInline.styles' => false,
+        ], 'form-frontend-validation/constraint-validation-inline');
 
         $page = $this->renderPage();
 

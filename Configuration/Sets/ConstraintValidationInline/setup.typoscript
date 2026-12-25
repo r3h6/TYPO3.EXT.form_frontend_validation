@@ -1,0 +1,5 @@
+@import 'EXT:form_frontend_validation/Configuration/TypoScript/ConstraintValidationInline/JavaScript/setup.typoscript'
+@import 'EXT:form_frontend_validation/Configuration/TypoScript/ConstraintValidationInline/Styles/setup.typoscript'
+
+page.includeJSFooter.formConstraintValidationInline.if.isTrue = {$formFrontendValidation.constraintValidationInline.script}
+plugin.tx_formfrontendvalidation._CSS_DEFAULT_STYLE.if.isTrue = {$formFrontendValidation.constraintValidationInline.styles}

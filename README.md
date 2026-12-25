@@ -40,21 +40,44 @@ Choose one variant per site, only one of them can be active.
 
 ### Constraint Validation API
 
-Add the set `form-frontend-validation/constraint-validation` to the
-dependencies of your site. It includes the script and the default styles. Each
-asset can be disabled in the site settings:
-- `formFrontendValidation.constraintValidation.script`
-- `formFrontendValidation.constraintValidation.styles`
+Add one of these sets to the dependencies of your site:
+- `form-frontend-validation/constraint-validation` shows the native messages of
+  the browser when the form is submitted.
+- `form-frontend-validation/constraint-validation-inline` shows the errors below
+  the fields. It includes the first set.
 
-Without site sets, include following static templates:
+Each asset can be disabled in the site settings:
+- `formFrontendValidation.constraintValidation.script`
+- `formFrontendValidation.constraintValidationInline.script`
+- `formFrontendValidation.constraintValidationInline.styles`
+
+Without site sets, include following static templates in this order:
 - Form Validation "Constraint Validation API"
 - Form Validation "Constraint Validation API JavaScript"
-- Form Validation "Constraint Validation API Styles" _(Optional)_
+- Form Validation "Constraint Validation API Inline Errors JavaScript" _(Optional)_
+- Form Validation "Constraint Validation API Inline Errors Styles" _(Optional)_
 
-No template changes are required. The script shows errors in the element with
-the id `{element.uniqueIdentifier}-errors` and creates it if it is missing.
-Invalid fields get the attribute `aria-invalid="true"`, created error elements
-the class `form-validation-error`.
+Browsers do not submit a form if an invalid field is hidden with CSS, but can not
+show the native message for it. Use inline errors if your styles hide fields, for
+example for custom checkboxes.
+
+#### Adjust inline errors
+
+No template changes are required. Errors are shown in the element with the id
+`{element.uniqueIdentifier}-errors`. Add it to your partial to choose its place
+and markup, otherwise the script creates an element with the class
+`form-validation-error`. Invalid fields get the attribute `aria-invalid="true"`.
+
+To show errors in your own way, use the first set and handle the event `invalid`,
+which browsers trigger for each invalid field on submit:
+```js
+document.querySelector('form[data-validation]').addEventListener('invalid', (event) => {
+  event.preventDefault(); // Hides the native message
+  console.log(event.target, event.target.validationMessage);
+}, true);
+```
+
+#### Limits
 
 The server validates every value again. The browser leaves these cases to it:
 - Regular expressions with syntax or modifiers that JavaScript does not support

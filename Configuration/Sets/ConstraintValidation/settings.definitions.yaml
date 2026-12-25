@@ -12,9 +12,3 @@ settings:
     description: 'Include the validation script'
     type: bool
     default: 1
-  formFrontendValidation.constraintValidation.styles:
-    label: 'Styles'
-    category: FormFrontendValidation.assets
-    description: 'Include default styles'
-    type: bool
-    default: 1
