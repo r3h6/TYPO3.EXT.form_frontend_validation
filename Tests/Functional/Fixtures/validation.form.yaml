@@ -206,6 +206,34 @@ renderables:
           - identifier: StringLength
             options:
               minimum: '5'
+      - type: Text
+        identifier: regex-unicode
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^[a-zäöü]+$/u'
+      - type: Text
+        identifier: regex-delimiter
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '#^a/b$#iD'
+      - type: Text
+        identifier: regex-posix
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^[[:alpha:]]+$/'
+      - type: Text
+        identifier: regex-escaped
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^\d+\/\d+$/'
       - type: FileUpload
         identifier: files
         label: Files

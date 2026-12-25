@@ -82,6 +82,11 @@ final class FormRenderingTest extends FunctionalTestCase
         ]];
         yield 'Alphanumeric' => ['alphanumeric', ['data-parsley-type' => 'alphanum']];
         yield 'RegularExpression' => ['regex', ['data-parsley-pattern' => '/zzz/']];
+        yield 'RegularExpression with other delimiter and modifiers' => ['regex-delimiter', ['data-parsley-pattern' => '/^a/b$/i']];
+        yield 'RegularExpression with escape sequences' => ['regex-escaped', ['data-parsley-pattern' => '/^\d+\/\d+$/']];
+        yield 'RegularExpression with unicode modifier' => ['regex-unicode', ['data-parsley-pattern' => '']];
+        yield 'RegularExpression with POSIX class' => ['regex-posix', ['data-parsley-pattern' => '']];
+        yield 'RegularExpression with extended syntax' => ['regex-unsupported', ['data-parsley-pattern' => '']];
         yield 'Integer' => ['integer', ['data-parsley-type' => 'integer']];
         yield 'Float' => ['float', ['data-parsley-pattern' => '([+-]{1})?[0-9]+\.[0-9]+']];
         yield 'EmailAddress' => ['email', ['data-parsley-type' => 'email']];
