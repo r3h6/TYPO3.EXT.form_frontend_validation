@@ -1,0 +1,13 @@
+settings:
+  formFrontendValidation.constraintValidationInline.script:
+    label: 'Script for inline errors'
+    category: FormFrontendValidation.assets
+    description: 'Include the script that shows the errors below the fields'
+    type: bool
+    default: 1
+  formFrontendValidation.constraintValidationInline.styles:
+    label: 'Styles for inline errors'
+    category: FormFrontendValidation.assets
+    description: 'Include default styles'
+    type: bool
+    default: 1

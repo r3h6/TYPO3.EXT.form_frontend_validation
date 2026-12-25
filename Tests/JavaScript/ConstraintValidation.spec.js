@@ -1,51 +1,43 @@
-const path = require('path');
 const { test, expect } = require('@playwright/test');
+const form = require('./form');
+const { submit, expectSubmitted, checkboxes } = form;
 
-const SCRIPT = path.join(__dirname, '../../Resources/Public/JavaScript/ConstraintValidation.js');
+const openForm = (page, fields) => form.openForm(page, fields, ['ConstraintValidation.js']);
+const expectMessage = (control, message) => expect(control).toHaveJSProperty('validationMessage', message);
 
-async function openForm(page, fields) {
-  await page.route('https://example.com/**', (route) => {
-    const isSubmitted = route.request().url().includes('submitted');
-    return route.fulfill({
-      contentType: 'text/html',
-      body: isSubmitted ? 'Submitted' : `<!doctype html><html lang="en"><body>
-        <form action="/submitted" data-validation="">${fields}
-          <button formnovalidate>Previous</button>
-          <button>Next</button>
-        </form></body></html>`,
-    });
-  });
-  await page.goto('https://example.com/');
-  await page.addScriptTag({ path: SCRIPT });
-}
+const REQUIRED = '<input id="a" name="a" required data-validation-id="a" data-validation-required="Mandatory">';
 
-const submit = (page) => page.getByRole('button', { name: 'Next' }).click();
-const expectSubmitted = (page) => expect(page.locator('body')).toHaveText('Submitted');
-
-const REQUIRED = '<input id="a" name="a" required data-validation-id="a" data-validation-required="Mandatory" aria-describedby="a-desc">';
-
-test('shows the error, links it and focuses the first invalid field', async ({ page }) => {
-  await openForm(page, `${REQUIRED}<input id="b" name="b" required data-validation-id="b" data-validation-required="Also mandatory">`);
-  await submit(page);
-
-  await expect(page.locator('#a-errors')).toHaveText('Mandatory');
-  await expect(page.locator('#b-errors')).toHaveText('Also mandatory');
-  await expect(page.locator('#a')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('#a')).toHaveAttribute('aria-describedby', 'a-desc a-errors');
-  await expect(page.locator('#a')).toBeFocused();
-});
-
-test('removes the error while typing and submits the valid form', async ({ page }) => {
+test('sets the message of TYPO3 and leaves the page to the browser', async ({ page }) => {
   await openForm(page, REQUIRED);
+  const html = await page.locator('form').innerHTML();
   await submit(page);
+
+  await expectMessage(page.locator('#a'), 'Mandatory');
+  await expect(page.locator('#a')).toBeFocused();
+  expect(await page.locator('form').innerHTML()).toBe(html);
+  await expect(page.locator('form')).toHaveJSProperty('noValidate', false);
+
   await page.locator('#a').pressSequentially('x');
-
-  await expect(page.locator('#a-errors')).toHaveText('');
-  await expect(page.locator('#a')).not.toHaveAttribute('aria-invalid');
-  await expect(page.locator('#a')).toHaveAttribute('aria-describedby', 'a-desc');
-
   await submit(page);
   await expectSubmitted(page);
+});
+
+test('submits values that were set without an event', async ({ page }) => {
+  await openForm(page, REQUIRED);
+  await page.locator('#a').evaluate((control) => { control.value = 'restored'; });
+  await submit(page);
+  await expectSubmitted(page);
+});
+
+test('submits with the enter key', async ({ page }) => {
+  await openForm(page, REQUIRED);
+  // The enter key triggers the first button
+  await page.getByRole('button', { name: 'Previous' }).evaluate((button) => button.remove());
+  await page.locator('#a').press('Enter');
+  await expect(page).toHaveURL('https://example.com/');
+  await page.locator('#a').pressSequentially('x');
+  await page.locator('#a').press('Enter');
+  await expect(page).toHaveURL(/submitted/);
 });
 
 test('does not validate for the previous button', async ({ page }) => {
@@ -54,16 +46,9 @@ test('does not validate for the previous button', async ({ page }) => {
   await expectSubmitted(page);
 });
 
-test('uses an existing error container', async ({ page }) => {
-  await openForm(page, `${REQUIRED}<p id="a-errors">Error of the server</p>`);
-  await submit(page);
-  await expect(page.locator('p#a-errors')).toHaveText('Mandatory');
-});
-
 test('falls back to the message of the browser', async ({ page }) => {
   await openForm(page, '<input type="url" id="a" name="a" value="nope">');
-  await submit(page);
-  await expect(page.locator('#a-errors')).not.toHaveText('');
+  await expect(page.locator('#a')).not.toHaveJSProperty('validationMessage', '');
 });
 
 const FIELD_RULES = [
@@ -85,12 +70,11 @@ for (const element of ['input', 'textarea']) {
 
       for (const value of ['', ...valid]) {
         await enter(field, value);
-        await expect(field, `"${value}" is valid`).not.toHaveAttribute('aria-invalid');
+        await expect(field, `"${value}" is valid`).toHaveJSProperty('validationMessage', '');
       }
       for (const value of invalid) {
         await enter(field, value);
-        await expect(page.locator('#a-errors'), `"${value}" is invalid`).toHaveText('Invalid');
-        await enter(field, '');
+        await expect(field, `"${value}" is invalid`).toHaveJSProperty('validationMessage', 'Invalid');
       }
     });
   }
@@ -108,13 +92,13 @@ test('validates the range of a date', async ({ page }) => {
 
   await field.fill('2024-10-31');
   await field.blur();
-  await expect(page.locator('#a-errors')).toHaveText('Too early');
+  await expectMessage(page.locator('#a'), 'Too early');
   await field.fill('2024-12-01');
   await field.blur();
-  await expect(page.locator('#a-errors')).toHaveText('Too late');
+  await expectMessage(page.locator('#a'), 'Too late');
   await field.fill('2024-11-30');
   await field.blur();
-  await expect(page.locator('#a-errors')).toHaveText('');
+  await expectMessage(page.locator('#a'), '');
 });
 
 const PATTERNS = [
@@ -133,22 +117,18 @@ for (const { name, source, flags = '', value, isValid } of PATTERNS) {
     if (isValid) {
       await expectSubmitted(page);
     } else {
-      await expect(page.locator('#a-errors')).toHaveText('Invalid');
+      await expectMessage(page.locator('#a'), 'Invalid');
     }
   });
 }
 
-const checkboxes = (attributes) => `<div id="a">${[0, 1, 2]
-  .map((index) => `<label><input type="checkbox" id="a-${index}" name="a[]" value="${index}" data-validation-id="a" ${attributes}>${index}</label>`)
-  .join('')}</div>`;
-
 test('requires one checkbox of a group', async ({ page }) => {
   await openForm(page, checkboxes('data-validation-required="Mandatory"'));
   await submit(page);
-  await expect(page.locator('#a + #a-errors')).toHaveText('Mandatory');
+  await expectMessage(page.locator('#a-0'), 'Mandatory');
+  await expect(page.locator('#a-0')).toBeFocused();
 
   await page.locator('#a-1').check();
-  await expect(page.locator('#a-errors')).toHaveText('');
   await submit(page);
   await expectSubmitted(page);
 });
@@ -156,11 +136,11 @@ test('requires one checkbox of a group', async ({ page }) => {
 test('counts the checkboxes of a group', async ({ page }) => {
   await openForm(page, checkboxes('data-validation-count="Select 2" data-validation-count-min="2" data-validation-count-max="2"'));
   await page.locator('#a-0').check();
-  await expect(page.locator('#a-errors')).toHaveText('Select 2');
+  await expectMessage(page.locator('#a-0'), 'Select 2');
   await page.locator('#a-1').check();
-  await expect(page.locator('#a-errors')).toHaveText('');
+  await expectMessage(page.locator('#a-0'), '');
   await page.locator('#a-2').check();
-  await expect(page.locator('#a-errors')).toHaveText('Select 2');
+  await expectMessage(page.locator('#a-0'), 'Select 2');
 });
 
 test('ignores the count of an optional group without selection', async ({ page }) => {
@@ -173,23 +153,9 @@ test('counts the selected options', async ({ page }) => {
   await openForm(page, `<select multiple id="a" name="a[]" data-validation-id="a" data-validation-count="Select 2" data-validation-count-min="2">
     <option value="">None</option><option value="1">1</option><option value="2">2</option></select>`);
   await page.locator('#a').selectOption(['', '1']);
-  await expect(page.locator('#a-errors')).toHaveText('Select 2');
+  await expectMessage(page.locator('#a'), 'Select 2');
   await page.locator('#a').selectOption(['1', '2']);
-  await expect(page.locator('#a-errors')).toHaveText('');
-});
-
-test('requires one radio button', async ({ page }) => {
-  await openForm(page, `<div id="a">${[0, 1].map((index) => `<input type="radio" id="a-${index}" name="a" value="${index}" required data-validation-id="a" data-validation-required="Mandatory">`).join('')}</div>`);
-  await submit(page);
-  await expect(page.locator('#a + #a-errors')).toHaveText('Mandatory');
-  await page.locator('#a-1').check();
-  await expect(page.locator('#a-errors')).toHaveText('');
-});
-
-test('shows the error of a single checkbox after its label', async ({ page }) => {
-  await openForm(page, '<div><input type="checkbox" id="a" name="a" value="1" required data-validation-id="a" data-validation-required="Mandatory"><label for="a">Terms</label></div>');
-  await submit(page);
-  await expect(page.locator('label + #a-errors')).toHaveText('Mandatory');
+  await expectMessage(page.locator('#a'), '');
 });
 
 test('compares the password with its confirmation', async ({ page }) => {
@@ -197,17 +163,10 @@ test('compares the password with its confirmation', async ({ page }) => {
   await openForm(page, `<input id="a" name="a[password]" ${attributes}><input id="a-confirmation" name="a[confirmation]" ${attributes}>`);
 
   await page.locator('#a').fill('secret');
-  await page.locator('#a').blur();
-  await expect(page.locator('#a')).not.toHaveAttribute('aria-invalid');
-  await expect(page.locator('#a-errors')).toHaveCount(0);
-
-  await page.locator('#a-confirmation').fill('other');
-  await page.locator('#a-confirmation').blur();
-  await expect(page.locator('#a-confirmation + #a-errors')).toHaveText('No match');
-  await expect(page.locator('#a-confirmation')).toHaveAttribute('aria-invalid', 'true');
-
-  await page.locator('#a').fill('other');
-  await expect(page.locator('#a-errors')).toHaveText('');
+  await expectMessage(page.locator('#a'), '');
+  await expectMessage(page.locator('#a-confirmation'), 'No match');
+  await page.locator('#a-confirmation').fill('secret');
+  await expectMessage(page.locator('#a-confirmation'), '');
 });
 
 test('does not require a file that is already uploaded', async ({ page }) => {

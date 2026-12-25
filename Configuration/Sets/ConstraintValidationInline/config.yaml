@@ -1,0 +1,4 @@
+name: form-frontend-validation/constraint-validation-inline
+label: "Form Frontend Validation: Constraint Validation API with inline errors"
+dependencies:
+  - form-frontend-validation/constraint-validation

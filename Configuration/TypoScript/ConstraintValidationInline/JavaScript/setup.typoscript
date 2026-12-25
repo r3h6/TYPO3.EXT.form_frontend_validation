@@ -1,0 +1,6 @@
+page.includeJSFooter {
+  formConstraintValidationInline = EXT:form_frontend_validation/Resources/Public/JavaScript/ConstraintValidationInline.js
+  formConstraintValidationInline {
+    defer = 1
+  }
+}

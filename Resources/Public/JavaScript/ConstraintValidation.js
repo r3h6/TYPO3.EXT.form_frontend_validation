@@ -4,6 +4,9 @@
  * Native attributes like "required" are evaluated by the browser. The
  * "data-validation-*" attributes contain the error messages of TYPO3 and the
  * rules that HTML does not provide.
+ *
+ * The browser shows the errors on submit. To show them in another way, listen
+ * to the event "invalid" of the fields and prevent its default action.
  */
 (() => {
   'use strict';
@@ -68,8 +71,7 @@
   }
 
   /**
-   * A checkbox group or a password with its confirmation share one id and one
-   * error message.
+   * A checkbox group or a password with its confirmation share one id.
    */
   function getGroup(control) {
     return [...control.form.elements].filter((other) => other.willValidate && getId(other) === getId(control));
@@ -130,121 +132,31 @@
   }
 
   /**
-   * Returns the error message or an empty string for valid controls.
+   * Sets the error message, which the browser uses to block the submission.
    */
   function validate(control) {
     control.setCustomValidity('');
     if (hasUploadedFile(control)) {
-      return '';
+      control.required = false;
+      return;
     }
-    if (!control.validity.valid) {
-      return getNativeError(control);
-    }
-    control.setCustomValidity(getCustomError(control));
-    return control.validationMessage;
-  }
-
-  function createErrorContainer(id, group) {
-    const container = document.createElement('span');
-    container.id = id;
-    container.className = 'form-validation-error';
-    container.setAttribute('role', 'alert');
-
-    const lastControl = group[group.length - 1];
-    const groupElement = document.getElementById(getId(lastControl));
-    if (groupElement && !group.includes(groupElement)) {
-      groupElement.after(container);
-    } else if (isChoice(lastControl)) {
-      (lastControl.closest('label') || lastControl).parentElement.append(container);
-    } else {
-      lastControl.after(container);
-    }
-    return container;
-  }
-
-  function toggleDescription(control, id, isInvalid) {
-    const ids = new Set((control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
-    if (isInvalid) {
-      ids.add(id);
-    } else {
-      ids.delete(id);
-    }
-    if (ids.size > 0) {
-      control.setAttribute('aria-describedby', [...ids].join(' '));
-    } else {
-      control.removeAttribute('aria-describedby');
-    }
-  }
-
-  /**
-   * Validates the controls, shows the first error and returns the first
-   * invalid control.
-   */
-  function report(group, controls) {
-    const errors = new Map(controls.map((control) => [control, validate(control)]));
-    const invalidControl = controls.find((control) => errors.get(control) !== '');
-    const containerId = `${getId(group[0])}-errors`;
-
-    let container = document.getElementById(containerId);
-    if (!container && invalidControl) {
-      container = createErrorContainer(containerId, group);
-    }
-    if (container) {
-      container.textContent = invalidControl ? errors.get(invalidControl) : '';
-    }
-
-    group.forEach((control) => {
-      const isInvalid = Boolean(errors.get(control));
-      if (isInvalid) {
-        control.setAttribute('aria-invalid', 'true');
-      } else {
-        control.removeAttribute('aria-invalid');
-      }
-      toggleDescription(control, containerId, isInvalid);
-    });
-    return invalidControl;
+    control.setCustomValidity(control.validity.valid ? getCustomError(control) : getNativeError(control));
   }
 
   function initialize(form) {
-    const changedControls = new WeakSet();
-
-    const reportChange = (control) => {
-      changedControls.add(control);
-      const group = getGroup(control);
-      report(group, group.filter((other) => isChoice(other) || changedControls.has(other)));
+    const validateForm = () => [...form.elements].filter((control) => control.willValidate).forEach(validate);
+    const validateChange = ({ target }) => {
+      if (target.willValidate) {
+        getGroup(target).forEach(validate);
+      }
     };
 
-    form.noValidate = true;
-
-    form.addEventListener('change', ({ target }) => {
-      if (target.willValidate) {
-        reportChange(target);
-      }
-    });
-
-    form.addEventListener('input', ({ target }) => {
-      if (target.willValidate && getGroup(target).some((control) => control.hasAttribute('aria-invalid'))) {
-        reportChange(target);
-      }
-    });
-
-    form.addEventListener('submit', (event) => {
-      if (event.submitter && event.submitter.formNoValidate) {
-        return;
-      }
-      const controls = [...form.elements].filter((control) => control.willValidate && control.type !== 'submit');
-      const groups = new Map(controls.map((control) => [getId(control), getGroup(control)]));
-      const invalidControls = [...groups.values()].map((group) => {
-        group.forEach((control) => changedControls.add(control));
-        return report(group, group);
-      }).filter(Boolean);
-
-      if (invalidControls.length > 0) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        invalidControls[0].focus();
-      }
-    });
+    validateForm();
+    form.addEventListener('input', validateChange);
+    form.addEventListener('change', validateChange);
+    // Browsers can restore values without an event. They validate the form
+    // after the click on the submit button, which the enter key triggers too.
+    form.addEventListener('click', validateForm);
   }
 
   document.querySelectorAll('form[data-validation]').forEach(initialize);
