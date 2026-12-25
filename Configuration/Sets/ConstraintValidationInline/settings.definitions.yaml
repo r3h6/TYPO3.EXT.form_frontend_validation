@@ -1,3 +1,8 @@
+categories:
+  FormFrontendValidation.colors:
+    label: 'Colors'
+    parent: FormFrontendValidation
+
 settings:
   formFrontendValidation.constraintValidationInline.script:
     label: 'Script for inline errors'
@@ -11,3 +16,15 @@ settings:
     description: 'Include default styles'
     type: bool
     default: 1
+  formFrontendValidation.constraintValidationInline.colors.text:
+    label: 'Text color of inline errors'
+    category: FormFrontendValidation.colors
+    description: 'Color of the error messages'
+    type: color
+    default: '#B94A48'
+  formFrontendValidation.constraintValidationInline.colors.border:
+    label: 'Border color of inline errors'
+    category: FormFrontendValidation.colors
+    description: 'Border color of invalid fields'
+    type: color
+    default: '#B94A48'

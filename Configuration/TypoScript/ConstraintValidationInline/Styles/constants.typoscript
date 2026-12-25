@@ -1,0 +1,7 @@
+formFrontendValidation.constraintValidationInline.colors {
+  # cat=form frontend validation/color/10; type=color; label=Color of the error messages
+  text = #B94A48
+
+  # cat=form frontend validation/color/20; type=color; label=Border color of invalid fields
+  border = #B94A48
+}
