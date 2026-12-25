@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /***
@@ -39,7 +40,7 @@ class FormElementUtilityTest extends UnitTestCase
                 ['code' => 123, 'message' => $message],
             ],
         ]);
-        $errorMessage = FormElementUtility::getErrorMessage($formElement, 123, $arguments);
+        $errorMessage = FormElementUtility::getErrorMessage($this->createMock(FormRuntime::class), $formElement, 123, $arguments);
         self::assertSame($expected, $errorMessage);
     }
 

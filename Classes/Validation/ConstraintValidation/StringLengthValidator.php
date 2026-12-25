@@ -8,6 +8,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -20,7 +21,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class StringLengthValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         FormElementUtility::addAttribute($formElement, 'data-validation-id', $formElement->getUniqueIdentifier());
 
@@ -37,11 +38,11 @@ final class StringLengthValidator implements FrontendValidatorInterface
         }
 
         if ($minimum && $maximum) {
-            FormElementUtility::addAttribute($formElement, 'data-validation-length', FormElementUtility::getErrorMessage($formElement, 1428504122, [$minimum, $maximum]));
+            FormElementUtility::addAttribute($formElement, 'data-validation-length', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1428504122, [$minimum, $maximum]));
         } elseif ($minimum) {
-            FormElementUtility::addAttribute($formElement, 'data-validation-length', FormElementUtility::getErrorMessage($formElement, 1238108068, [$minimum]));
+            FormElementUtility::addAttribute($formElement, 'data-validation-length', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1238108068, [$minimum]));
         } elseif ($maximum) {
-            FormElementUtility::addAttribute($formElement, 'data-validation-length', FormElementUtility::getErrorMessage($formElement, 1238108069, [$maximum]));
+            FormElementUtility::addAttribute($formElement, 'data-validation-length', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1238108069, [$maximum]));
         }
     }
 }

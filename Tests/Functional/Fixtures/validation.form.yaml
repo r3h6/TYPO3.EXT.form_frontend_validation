@@ -2,6 +2,10 @@ type: Form
 identifier: validation
 label: Validation
 prototypeName: standard
+renderingOptions:
+  translation:
+    translationFiles:
+      20: 'EXT:form_frontend_validation/Tests/Functional/Fixtures/locallang.xlf'
 renderables:
   - type: Page
     identifier: page-1
@@ -195,3 +199,10 @@ renderables:
           - identifier: RegularExpression
             options:
               regularExpression: /z z/x
+      - type: Text
+        identifier: translated
+        label: Translated
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'

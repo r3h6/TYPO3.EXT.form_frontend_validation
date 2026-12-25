@@ -9,6 +9,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -21,7 +22,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class DateRangeValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         FormElementUtility::addAttribute($formElement, 'data-validation-id', $formElement->getUniqueIdentifier());
 
@@ -31,13 +32,13 @@ final class DateRangeValidator implements FrontendValidatorInterface
         $minimum = DateUtility::createDate($options['minimum']);
         if ($minimum !== null) {
             FormElementUtility::addAttribute($formElement, 'min', $minimum->format(DateUtility::INPUT_FORMAT));
-            FormElementUtility::addAttribute($formElement, 'data-validation-min', FormElementUtility::getErrorMessage($formElement, 1521293687, [$minimum->format($displayFormat)]));
+            FormElementUtility::addAttribute($formElement, 'data-validation-min', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1521293687, [$minimum->format($displayFormat)]));
         }
 
         $maximum = DateUtility::createDate($options['maximum']);
         if ($maximum !== null) {
             FormElementUtility::addAttribute($formElement, 'max', $maximum->format(DateUtility::INPUT_FORMAT));
-            FormElementUtility::addAttribute($formElement, 'data-validation-max', FormElementUtility::getErrorMessage($formElement, 1521293686, [$maximum->format($displayFormat)]));
+            FormElementUtility::addAttribute($formElement, 'data-validation-max', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1521293686, [$maximum->format($displayFormat)]));
         }
     }
 }
