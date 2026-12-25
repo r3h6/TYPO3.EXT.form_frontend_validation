@@ -234,6 +234,20 @@ renderables:
           - identifier: RegularExpression
             options:
               regularExpression: '/^\d+\/\d+$/'
+      - type: Number
+        identifier: number-integer
+        label: Integer number
+        validators:
+          - identifier: Number
+          - identifier: Integer
+      - type: Number
+        identifier: range-decimal
+        label: Range with decimals
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '0.5'
+              maximum: '2.5'
       - type: FileUpload
         identifier: files
         label: Files

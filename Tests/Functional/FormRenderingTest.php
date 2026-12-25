@@ -88,10 +88,13 @@ final class FormRenderingTest extends FunctionalTestCase
         yield 'RegularExpression with POSIX class' => ['regex-posix', ['data-parsley-pattern' => '']];
         yield 'RegularExpression with extended syntax' => ['regex-unsupported', ['data-parsley-pattern' => '']];
         yield 'Integer' => ['integer', ['data-parsley-type' => 'integer']];
-        yield 'Float' => ['float', ['data-parsley-pattern' => '([+-]{1})?[0-9]+\.[0-9]+']];
+        yield 'Float' => ['float', ['data-parsley-pattern' => '/^(?=.*\.)[0-9.e+-]+$/']];
         yield 'EmailAddress' => ['email', ['data-parsley-type' => 'email']];
-        yield 'Number' => ['number', ['data-parsley-type' => 'number']];
+        yield 'Number' => ['number', ['data-parsley-type' => 'number', 'step' => 'any']];
+        yield 'Number with step' => ['number-step', ['step' => '5']];
+        yield 'Number with Integer' => ['number-integer', ['step' => '1']];
         yield 'NumberRange' => ['range', ['data-parsley-range' => '[5, 10]']];
+        yield 'NumberRange with decimals' => ['range-decimal', ['data-parsley-range' => '[0.5, 2.5]']];
         yield 'DateRange with maximum' => ['date-maximum', [
             'data-parsley-max' => '2024-11-30',
             'data-parsley-max-message' => 'You must select a date before 30.11.2024.',

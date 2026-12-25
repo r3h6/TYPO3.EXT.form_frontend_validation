@@ -27,7 +27,7 @@ final class FloatValidator implements FrontendValidatorInterface
     {
         FormElementUtility::addAttribute($formElement, 'data-parsley-trigger', 'change');
         FormElementUtility::addAttribute($formElement, 'data-parsley-errors-container', '#' . $formElement->getUniqueIdentifier() . '-errors');
-        FormElementUtility::addAttribute($formElement, 'data-parsley-pattern', '([+-]{1})?[0-9]+\.[0-9]+');
+        FormElementUtility::addAttribute($formElement, 'data-parsley-pattern', '/^(?=.*\.)[0-9.e+-]+$/');
         FormElementUtility::addAttribute($formElement, 'data-parsley-pattern-message', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1221560288));
     }
 }

@@ -36,7 +36,7 @@ final class NumberRangeValidator implements FrontendValidatorInterface
             $options['maximum'] = $newMaximum;
         }
 
-        FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%d, %d]', $options['minimum'], $options['maximum']));
+        FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%s, %s]', (float)$options['minimum'], (float)$options['maximum']));
         FormElementUtility::addAttribute($formElement, 'data-parsley-range-message', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1221561046, [$options['minimum'], $options['maximum']]));
     }
 }
