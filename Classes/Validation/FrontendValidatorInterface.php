@@ -6,6 +6,7 @@ namespace R3H6\FormFrontendValidation\Validation;
 
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -18,10 +19,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
  *
  ***/
 
-/**
- * FrontendValidatorInterface
- */
 interface FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ValidatorInterface $validator): void;
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void;
 }

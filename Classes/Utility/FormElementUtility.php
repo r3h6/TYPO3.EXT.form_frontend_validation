@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace R3H6\FormFrontendValidation\Utility;
 
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Service\TranslationService;
 
 /***
  *
@@ -18,10 +21,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
  *
  ***/
 
-/**
- * FormElementUtility
- */
-class FormElementUtility
+final class FormElementUtility
 {
     /**
      * @param mixed $value
@@ -37,7 +37,7 @@ class FormElementUtility
     /**
      * @param array<mixed>|null $arguments
      */
-    public static function getErrorMessage(FormElementInterface $formElement, int $code, ?array $arguments = null): string
+    public static function getErrorMessage(FormRuntime $formRuntime, FormElementInterface $formElement, int $code, ?array $arguments = null): string
     {
         $validationErrors = $formElement->getProperties()['validationErrorMessages'] ?? null;
         if (is_array($validationErrors)) {
@@ -47,6 +47,13 @@ class FormElementUtility
                 }
             }
         }
-        return LocalizationUtility::translate('validation.error.' . $code, 'Form', $arguments);
+        // Prefers the translation files of the form, as the form framework does for errors of the server
+        return GeneralUtility::makeInstance(TranslationService::class)->translateFormElementError(
+            $formElement,
+            $code,
+            $arguments ?? [],
+            (string)LocalizationUtility::translate('validation.error.' . $code, 'Form', $arguments),
+            $formRuntime
+        );
     }
 }

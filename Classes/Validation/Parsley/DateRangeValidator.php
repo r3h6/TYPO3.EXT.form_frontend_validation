@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace R3H6\FormFrontendValidation\Validation\Parsley;
 
+use R3H6\FormFrontendValidation\Utility\DateUtility;
 use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -20,31 +22,28 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
  *
  ***/
 
-/**
- * DateRangeValidator
- */
-class DateRangeValidator implements FrontendValidatorInterface
+final class DateRangeValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ValidatorInterface $validator): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         $options = $validator->getOptions();
 
-        $dateFormat = $formElement->getProperties()['displayFormat'] ?? 'Y-m-d';
-        $minDate = $options['minimum'] ? \DateTime::createFromFormat('Y-m-d', $options['minimum'])->format($dateFormat) : null; // @phpstan-ignore-line
-        $maxDate = $options['maximum'] ? \DateTime::createFromFormat('Y-m-d', $options['maximum'])->format($dateFormat) : null; // @phpstan-ignore-line
+        $minDate = DateUtility::createDate($options['minimum']);
+        $maxDate = DateUtility::createDate($options['maximum']);
 
-        $minError = FormElementUtility::getErrorMessage($formElement, 1521293687, [$minDate]);
-        $maxError = FormElementUtility::getErrorMessage($formElement, 1521293686, [$maxDate]);
+        $displayFormat = $formElement->getProperties()['displayFormat'] ?? DateUtility::INPUT_FORMAT;
+        $minError = FormElementUtility::getErrorMessage($formRuntime, $formElement, 1521293687, [$minDate?->format($displayFormat)]);
+        $maxError = FormElementUtility::getErrorMessage($formRuntime, $formElement, 1521293686, [$maxDate?->format($displayFormat)]);
 
         if ($minDate && $maxDate) {
-            FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%s, %s]', $minDate, $maxDate));
+            FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%s, %s]', $minDate->format(DateUtility::INPUT_FORMAT), $maxDate->format(DateUtility::INPUT_FORMAT)));
             FormElementUtility::addAttribute($formElement, 'data-parsley-range-message', $minError . ' ' . $maxError);
         } elseif ($minDate) {
-            FormElementUtility::addAttribute($formElement, 'data-parsley-min', $minDate);
+            FormElementUtility::addAttribute($formElement, 'data-parsley-min', $minDate->format(DateUtility::INPUT_FORMAT));
             FormElementUtility::addAttribute($formElement, 'data-parsley-min-message', $minError);
             $formElement->setProperty('fluidAdditionalAttributes', ['max' => null]);
         } elseif ($maxDate) {
-            FormElementUtility::addAttribute($formElement, 'data-parsley-max', $maxDate);
+            FormElementUtility::addAttribute($formElement, 'data-parsley-max', $maxDate->format(DateUtility::INPUT_FORMAT));
             FormElementUtility::addAttribute($formElement, 'data-parsley-max-message', $maxError);
             $formElement->setProperty('fluidAdditionalAttributes', ['min' => null]);
         }

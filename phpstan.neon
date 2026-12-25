@@ -6,4 +6,9 @@ parameters:
 	paths:
 		- Classes/
 		- Tests/
-
+	ignoreErrors:
+		-
+			# The event exists since TYPO3 v14
+			identifier: class.notFound
+			path: Classes/EventListener/AddFrontendValidation.php
+			reportUnmatched: false

@@ -1,0 +1,16 @@
+plugin.tx_formfrontendvalidation._CSS_DEFAULT_STYLE (
+  form[data-validation] [aria-invalid="true"] {
+    border-color: {$formFrontendValidation.constraintValidationInline.colors.border};
+  }
+
+  .form-validation-error {
+    display: block;
+    margin: 2px 0 3px;
+    font-size: 0.9em;
+    color: {$formFrontendValidation.constraintValidationInline.colors.text};
+  }
+
+  .form-validation-error:empty {
+    display: none;
+  }
+)

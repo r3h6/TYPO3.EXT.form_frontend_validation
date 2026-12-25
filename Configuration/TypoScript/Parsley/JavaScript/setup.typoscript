@@ -1,9 +1,15 @@
 page.includeJSFooterlibs {
   parsley = //cdnjs.cloudflare.com/ajax/libs/parsley.js/2.9.2/parsley.min.js
   parsley {
-    external = 1
-    disableCompression = 1
-    excludeFromConcatenation = 1
     integrity = sha512-eyHL1atYNycXNXZMDndxrDhNAegH2BDWt1TmkXJPoGf1WLlNYt08CSjkqF5lnCRmdm3IrkHid8s2jOUY4NIZVQ==
   }
 }
+
+# TYPO3 v14 removed these options and renders them as HTML attributes
+[!compatVersion("14.0")]
+page.includeJSFooterlibs.parsley {
+  external = 1
+  disableCompression = 1
+  excludeFromConcatenation = 1
+}
+[global]

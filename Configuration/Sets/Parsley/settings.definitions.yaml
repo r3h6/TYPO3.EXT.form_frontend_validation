@@ -1,0 +1,47 @@
+categories:
+  FormFrontendValidation:
+    label: 'Form frontend validation'
+  FormFrontendValidation.assets:
+    label: 'Assets'
+    parent: FormFrontendValidation
+  FormFrontendValidation.colors:
+    label: 'Colors'
+    parent: FormFrontendValidation
+
+settings:
+  formFrontendValidation.parsley:
+    label: 'Parsley'
+    category: FormFrontendValidation.assets
+    description: 'Include parsley js from cdn'
+    type: bool
+    default: 1
+  formFrontendValidation.jquery:
+    label: 'jQuery'
+    category: FormFrontendValidation.assets
+    description: 'Include jQuery from cdn'
+    type: bool
+    default: 1
+  formFrontendValidation.styles:
+    label: 'Styles'
+    category: FormFrontendValidation.assets
+    description: 'Include default styles'
+    type: bool
+    default: 1
+  formFrontendValidation.colors.text:
+    label: 'Text color'
+    category: FormFrontendValidation.colors
+    description: 'Color of the error messages and the text of invalid fields'
+    type: color
+    default: '#B94A48'
+  formFrontendValidation.colors.background:
+    label: 'Background color'
+    category: FormFrontendValidation.colors
+    description: 'Background color of invalid fields'
+    type: color
+    default: '#F2DEDE'
+  formFrontendValidation.colors.border:
+    label: 'Border color'
+    category: FormFrontendValidation.colors
+    description: 'Border color of invalid fields'
+    type: color
+    default: '#EED3D7'

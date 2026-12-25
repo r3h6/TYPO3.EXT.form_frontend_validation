@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="messages">
+		<body>
+			<trans-unit id="validation.error.translated.1238108068">
+				<source>Please enter %d characters or more.</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -1,0 +1,95 @@
+type: Form
+identifier: validation
+label: Validation
+prototypeName: standard
+renderingOptions:
+  submitButtonLabel: Submit
+finishers:
+  - identifier: Confirmation
+    options:
+      message: 'The server accepted all values.'
+renderables:
+  - type: Page
+    identifier: page-1
+    label: 'All validators'
+    renderables:
+      - type: Text
+        identifier: not-empty
+        label: 'NotEmpty'
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: string-length
+        label: 'StringLength, 5 to 10 characters'
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Text
+        identifier: alphanumeric
+        label: 'Alphanumeric'
+        validators:
+          - identifier: Alphanumeric
+      - type: Text
+        identifier: regular-expression
+        label: 'RegularExpression, 4 digits'
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^\d{4}$/'
+      - type: Text
+        identifier: integer
+        label: 'Integer'
+        validators:
+          - identifier: Integer
+      - type: Text
+        identifier: float
+        label: 'Float'
+        validators:
+          - identifier: Float
+      - type: Email
+        identifier: email-address
+        label: 'EmailAddress'
+        validators:
+          - identifier: EmailAddress
+      - type: Number
+        identifier: number
+        label: 'Number'
+        validators:
+          - identifier: Number
+      - type: Number
+        identifier: number-range
+        label: 'NumberRange, 5 to 10'
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Date
+        identifier: date-range
+        label: 'DateRange, year 2026'
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: '2026-01-01'
+              maximum: '2026-12-31'
+      - type: MultiCheckbox
+        identifier: count
+        label: 'Count, 2 to 3 options'
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
+              maximum: '3'
+      - type: AdvancedPassword
+        identifier: advanced-password
+        label: 'AdvancedPassword'
+        properties:
+          confirmationLabel: 'Confirmation'

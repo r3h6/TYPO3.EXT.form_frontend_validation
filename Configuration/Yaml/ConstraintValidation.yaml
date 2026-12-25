@@ -1,0 +1,48 @@
+TYPO3:
+  CMS:
+    Form:
+      prototypes:
+        standard:
+          formElementsDefinition:
+            AdvancedPassword:
+              renderingOptions:
+                frontendValidation:
+                  1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\AdvancedPassword
+            Form:
+              renderingOptions:
+                fluidAdditionalAttributes:
+                  data-validation: ''
+          validatorsDefinition:
+            Alphanumeric:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\AlphanumericValidator
+            Count:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\CountValidator
+            DateRange:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\DateRangeValidator
+            EmailAddress:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\EmailAddressValidator
+            Float:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\FloatValidator
+            Integer:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\IntegerValidator
+            NotEmpty:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\NotEmptyValidator
+            NumberRange:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\NumberRangeValidator
+            Number:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\NumberValidator
+            RegularExpression:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\RegularExpressionValidator
+            StringLength:
+              frontendValidation:
+                1597947000002: R3H6\FormFrontendValidation\Validation\ConstraintValidation\StringLengthValidator

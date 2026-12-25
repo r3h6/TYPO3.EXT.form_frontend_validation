@@ -1,0 +1,269 @@
+type: Form
+identifier: validation
+label: Validation
+prototypeName: standard
+renderingOptions:
+  translation:
+    translationFiles:
+      20: 'EXT:form_frontend_validation/Tests/Functional/Fixtures/locallang.xlf'
+renderables:
+  - type: Page
+    identifier: page-1
+    renderables:
+      - type: Text
+        identifier: required
+        label: Required
+        properties:
+          elementDescription: 'Some description'
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: length
+        label: Length
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Text
+        identifier: length-minimum
+        label: Length minimum
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'
+      - type: Text
+        identifier: length-maximum
+        label: Length maximum
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: '10'
+      - type: Text
+        identifier: alphanumeric
+        label: Alphanumeric
+        validators:
+          - identifier: Alphanumeric
+      - type: Text
+        identifier: regex
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: /zzz/
+      - type: Text
+        identifier: integer
+        label: Integer
+        validators:
+          - identifier: Integer
+      - type: Text
+        identifier: float
+        label: Float
+        validators:
+          - identifier: Float
+      - type: Email
+        identifier: email
+        label: Email
+        validators:
+          - identifier: EmailAddress
+      - type: Number
+        identifier: number
+        label: Number
+        validators:
+          - identifier: Number
+      - type: Number
+        identifier: range
+        label: Range
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Date
+        identifier: date-maximum
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: ''
+              maximum: '2024-11-30'
+      - type: Date
+        identifier: date-minimum
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: '2024-11-01'
+              maximum: ''
+      - type: Date
+        identifier: date-range
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: '2024-11-01'
+              maximum: '2024-11-30'
+      - type: Date
+        identifier: date-relative
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: 'first day of january 2024'
+              maximum: '2024-11-30'
+      - type: Date
+        identifier: date-invalid
+        label: Date
+        validators:
+          - identifier: DateRange
+            options:
+              minimum: 'invalid'
+              maximum: '2024-11-30'
+      - type: MultiCheckbox
+        identifier: count
+        label: Count
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
+              maximum: '3'
+      - type: MultiCheckbox
+        identifier: count-minimum
+        label: Count minimum
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
+      - type: MultiCheckbox
+        identifier: count-maximum
+        label: Count maximum
+        properties:
+          options:
+            a: A
+            b: B
+            c: C
+            d: D
+        validators:
+          - identifier: Count
+            options:
+              maximum: '3'
+      - type: AdvancedPassword
+        identifier: password
+        label: Password
+      - type: MultiCheckbox
+        identifier: count-required
+        label: Count required
+        properties:
+          options:
+            a: A
+            b: B
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: text-email
+        label: Text email
+        validators:
+          - identifier: EmailAddress
+      - type: Text
+        identifier: text-range
+        label: Text range
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '5'
+              maximum: '10'
+      - type: Number
+        identifier: number-step
+        label: Number with step
+        properties:
+          fluidAdditionalAttributes:
+            step: '5'
+        validators:
+          - identifier: Number
+      - type: Text
+        identifier: regex-unsupported
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: /z z/x
+      - type: Text
+        identifier: translated
+        label: Translated
+        validators:
+          - identifier: StringLength
+            options:
+              minimum: '5'
+      - type: Text
+        identifier: regex-unicode
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^[a-zäöü]+$/u'
+      - type: Text
+        identifier: regex-delimiter
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '#^a/b$#iD'
+      - type: Text
+        identifier: regex-posix
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^[[:alpha:]]+$/'
+      - type: Text
+        identifier: regex-escaped
+        label: Regex
+        validators:
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^\d+\/\d+$/'
+      - type: Number
+        identifier: number-integer
+        label: Integer number
+        validators:
+          - identifier: Number
+          - identifier: Integer
+      - type: Number
+        identifier: range-decimal
+        label: Range with decimals
+        validators:
+          - identifier: NumberRange
+            options:
+              minimum: '0.5'
+              maximum: '2.5'
+      - type: FileUpload
+        identifier: files
+        label: Files
+        properties:
+          multiple: true
+          allowedMimeTypes: ['text/plain']
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
+      - type: FileUpload
+        identifier: file
+        label: File
+        properties:
+          allowedMimeTypes: ['text/plain']
+          fluidAdditionalAttributes:
+            required: required
+        validators:
+          - identifier: NotEmpty

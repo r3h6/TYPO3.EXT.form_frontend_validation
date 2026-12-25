@@ -1,0 +1,9 @@
+page = PAGE
+page {
+  meta.viewport = width=device-width, initial-scale=1
+  10 < styles.content.get
+}
+
+plugin.tx_form.settings.yamlConfigurations {
+  1766620800 = EXT:site_package/Configuration/Yaml/FormSetup.yaml
+}

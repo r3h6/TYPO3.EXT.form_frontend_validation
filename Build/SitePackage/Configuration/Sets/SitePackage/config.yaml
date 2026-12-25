@@ -1,0 +1,4 @@
+name: r3h6/site-package
+label: 'Development site'
+dependencies:
+  - typo3/fluid-styled-content

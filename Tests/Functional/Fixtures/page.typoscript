@@ -1,0 +1,9 @@
+config.inlineStyle2TempFile = 0
+page = PAGE
+page.10 = USER
+page.10 {
+  userFunc = TYPO3\CMS\Extbase\Core\Bootstrap->run
+  extensionName = Form
+  pluginName = Formframework
+  settings.persistenceIdentifier = EXT:form_frontend_validation/Tests/Functional/Fixtures/validation.form.yaml
+}

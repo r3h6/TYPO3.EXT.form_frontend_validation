@@ -8,14 +8,17 @@ jobs:
     name: all tests
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         env:
-          - { PHP: '8.2', TYPO3_VERSION: ^11.5 }
-          - { PHP: '8.1', TYPO3_VERSION: ^11.5 }
-          - { PHP: '8.0', TYPO3_VERSION: ^11.5 }
-          - { PHP: '7.4', TYPO3_VERSION: ^11.5 }
-          - { PHP: '8.2', TYPO3_VERSION: ^12.4 }
-          - { PHP: '8.1', TYPO3_VERSION: ^12.4 }
+          - { PHP: '8.2', TYPO3_VERSION: ^13.4 }
+          - { PHP: '8.3', TYPO3_VERSION: ^13.4 }
+          - { PHP: '8.4', TYPO3_VERSION: ^13.4 }
+          - { PHP: '8.5', TYPO3_VERSION: ^13.4 }
+          - { PHP: '8.2', TYPO3_VERSION: ^14.3 }
+          - { PHP: '8.3', TYPO3_VERSION: ^14.3 }
+          - { PHP: '8.4', TYPO3_VERSION: ^14.3 }
+          - { PHP: '8.5', TYPO3_VERSION: ^14.3 }
 
     env: ${{ matrix.env }}
 
@@ -40,3 +43,28 @@ jobs:
 
       - name: Unit tests
         run: ./Build/Scripts/runTests.sh composer ci:tests:unit
+
+      - name: Functional tests
+        run: ./Build/Scripts/runTests.sh composer ci:tests:functional
+
+  javascript:
+    name: browser tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci
+
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm test

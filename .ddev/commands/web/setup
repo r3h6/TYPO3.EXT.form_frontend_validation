@@ -1,0 +1,28 @@
+#!/bin/bash
+
+## Description: Set up TYPO3 with the development site of Build/SitePackage
+## Usage: setup
+## Example: "ddev setup"
+
+set -e
+
+.Build/bin/typo3 setup \
+    --no-interaction \
+    --driver=mysqli \
+    --host=db \
+    --port=3306 \
+    --dbname=db \
+    --username=db \
+    --password=db \
+    --admin-username=admin \
+    --admin-user-password='Password.1' \
+    --admin-email=admin@example.com \
+    --project-name='Form frontend validation' \
+    --server-type=other \
+    || { echo 'TYPO3 is not set up. If it already was, see "Development" in README.md to start over.' >&2; exit 1; }
+
+# TYPO3 v13 imports the page and the site configuration only with this command
+.Build/bin/typo3 extension:setup
+
+echo "Form:    $DDEV_PRIMARY_URL/"
+echo "Backend: $DDEV_PRIMARY_URL/typo3/ (admin / Password.1)"

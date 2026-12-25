@@ -3,9 +3,9 @@ plugin.tx_formfrontendvalidation._CSS_DEFAULT_STYLE (
   input.parsley-error,
   select.parsley-error,
   textarea.parsley-error {
-    color: #B94A48;
-    background-color: #F2DEDE;
-    border: 1px solid #EED3D7;
+    color: {$formFrontendValidation.colors.text};
+    background-color: {$formFrontendValidation.colors.background};
+    border: 1px solid {$formFrontendValidation.colors.border};
   }
 
   .parsley-errors-list {
@@ -15,7 +15,7 @@ plugin.tx_formfrontendvalidation._CSS_DEFAULT_STYLE (
     font-size: 0.9em;
     line-height: 0.9em;
     opacity: 0;
-    color: #B94A48;
+    color: {$formFrontendValidation.colors.text};
 
     transition: all .3s ease-in;
     -o-transition: all .3s ease-in;
