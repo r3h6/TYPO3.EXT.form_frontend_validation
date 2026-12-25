@@ -34,10 +34,16 @@ jobs:
       - name: Install tailor
         run: composer global require typo3/tailor --prefer-dist --no-progress
 
+      # Apply the export-ignore rules of .gitattributes, as Composer packages do
+      - name: Export release files
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/release"
+
       - name: Publish to TER
         run: |
           comment=$(git tag -l "$GITHUB_REF_NAME" --format '%(contents)')
           if [[ -z "${comment// }" ]]; then
             comment="Released version $GITHUB_REF_NAME"
           fi
-          php "$(composer global config bin-dir --absolute --quiet)/tailor" ter:publish --comment "$comment" "$GITHUB_REF_NAME"
+          php "$(composer global config bin-dir --absolute --quiet)/tailor" ter:publish --path "$RUNNER_TEMP/release" --comment "$comment" "$GITHUB_REF_NAME"
