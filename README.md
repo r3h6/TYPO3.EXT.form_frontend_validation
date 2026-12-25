@@ -177,9 +177,10 @@ ddev setup
 - Backend: https://form-frontend-validation.ddev.site/typo3/ with the user
   `admin` and the password `Password.1`
 
-The site uses the Constraint Validation API. To test Parsley, change the
-dependency in `Build/SitePackage/Configuration/Sets/SitePackage/config.yaml` to
-`form-frontend-validation/parsley` and run `ddev typo3 cache:flush`.
+The site uses the Constraint Validation API. To test Parsley, replace the
+dependency `form-frontend-validation/constraint-validation` in
+`config/sites/main/config.yaml` with `form-frontend-validation/parsley` and run
+`ddev typo3 cache:flush`. The setup creates this file, Git ignores it.
 
 To start over, run `ddev delete --omit-snapshot`, remove the directory `config`
 and repeat the steps above.
