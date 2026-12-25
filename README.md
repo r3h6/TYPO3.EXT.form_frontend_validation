@@ -65,6 +65,9 @@ The server validates every value again. The browser leaves these cases to it:
 
 ### Parsley
 
+Regular expressions with the modifiers `u` or `s` or with syntax that JavaScript
+does not support are only validated on the server.
+
 #### Site set
 
 Add the set `form-frontend-validation/parsley` to the dependencies of your site.
