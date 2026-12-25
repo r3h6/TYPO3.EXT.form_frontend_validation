@@ -1,0 +1,17 @@
+{
+	"name": "r3h6/site-package",
+	"description": "Development site for form_frontend_validation.",
+	"license": "GPL-2.0-or-later",
+	"type": "typo3-cms-extension",
+	"version": "1.0.0",
+	"require": {
+		"typo3/cms-fluid-styled-content": "^13.4 || ^14.3",
+		"typo3/cms-form": "^13.4 || ^14.3",
+		"typo3/cms-impexp": "^13.4 || ^14.3"
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "site_package"
+		}
+	}
+}

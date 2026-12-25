@@ -12,6 +12,7 @@
 		"ergebnis/composer-normalize": "^2.44",
 		"helmich/typo3-typoscript-lint": "^3.1",
 		"phpmd/phpmd": "^2.9",
+		"r3h6/site-package": "^1.0",
 		"saschaegerer/phpstan-typo3": "^3.0",
 		"typo3/cms-belog": "^13.4 || ^14.3",
 		"typo3/cms-filelist": "^13.4 || ^14.3",
@@ -25,6 +26,12 @@
 	"replace": {
 		"typo3-ter/form-frontend-validation": "self.version"
 	},
+	"repositories": [
+		{
+			"type": "path",
+			"url": "Build/SitePackage"
+		}
+	],
 	"prefer-stable": true,
 	"autoload": {
 		"psr-4": {
