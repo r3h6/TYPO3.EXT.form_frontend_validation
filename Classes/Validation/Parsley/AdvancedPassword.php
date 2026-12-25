@@ -8,6 +8,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -22,10 +23,10 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class AdvancedPassword implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         FormElementUtility::addAttribute($formElement, 'data-parsley-equalto', '#' . $formElement->getUniqueIdentifier() . '-confirmation');
         FormElementUtility::addAttribute($formElement, 'data-parsley-errors-container', '#' . $formElement->getUniqueIdentifier() . '-errors');
-        FormElementUtility::addAttribute($formElement, 'data-parsley-equalto-message', FormElementUtility::getErrorMessage($formElement, 1556283177));
+        FormElementUtility::addAttribute($formElement, 'data-parsley-equalto-message', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1556283177));
     }
 }

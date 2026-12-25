@@ -9,6 +9,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -23,7 +24,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class DateRangeValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         $options = $validator->getOptions();
 
@@ -31,8 +32,8 @@ final class DateRangeValidator implements FrontendValidatorInterface
         $maxDate = DateUtility::createDate($options['maximum']);
 
         $displayFormat = $formElement->getProperties()['displayFormat'] ?? DateUtility::INPUT_FORMAT;
-        $minError = FormElementUtility::getErrorMessage($formElement, 1521293687, [$minDate?->format($displayFormat)]);
-        $maxError = FormElementUtility::getErrorMessage($formElement, 1521293686, [$maxDate?->format($displayFormat)]);
+        $minError = FormElementUtility::getErrorMessage($formRuntime, $formElement, 1521293687, [$minDate?->format($displayFormat)]);
+        $maxError = FormElementUtility::getErrorMessage($formRuntime, $formElement, 1521293686, [$maxDate?->format($displayFormat)]);
 
         if ($minDate && $maxDate) {
             FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%s, %s]', $minDate->format(DateUtility::INPUT_FORMAT), $maxDate->format(DateUtility::INPUT_FORMAT)));

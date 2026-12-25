@@ -8,6 +8,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -20,10 +21,10 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class NotEmptyValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         FormElementUtility::addAttribute($formElement, 'data-validation-id', $formElement->getUniqueIdentifier());
-        FormElementUtility::addAttribute($formElement, 'data-validation-required', FormElementUtility::getErrorMessage($formElement, 1221560910));
+        FormElementUtility::addAttribute($formElement, 'data-validation-required', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1221560910));
 
         // The attribute would require every single checkbox
         if ($formElement->getType() !== 'MultiCheckbox') {

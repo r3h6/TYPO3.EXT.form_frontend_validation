@@ -32,7 +32,7 @@ final class FormRenderableHook
                 if ($className !== null) {
                     $frontendValidator = GeneralUtility::makeInstance($className);
                     if ($frontendValidator instanceof FrontendValidatorInterface) {
-                        $frontendValidator($renderable, $validator);
+                        $frontendValidator($formRuntime, $renderable, $validator);
                     }
                 }
             }
@@ -41,7 +41,7 @@ final class FormRenderableHook
             foreach ($frontendValidation as $className) {
                 $frontendValidator = GeneralUtility::makeInstance($className);
                 if ($frontendValidator instanceof FrontendValidatorInterface) {
-                    $frontendValidator($renderable);
+                    $frontendValidator($formRuntime, $renderable);
                 }
             }
         }

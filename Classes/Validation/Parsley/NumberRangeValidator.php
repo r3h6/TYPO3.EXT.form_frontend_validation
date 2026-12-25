@@ -8,6 +8,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -22,7 +23,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class NumberRangeValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         FormElementUtility::addAttribute($formElement, 'data-parsley-trigger', 'change');
         FormElementUtility::addAttribute($formElement, 'data-parsley-errors-container', '#' . $formElement->getUniqueIdentifier() . '-errors');
@@ -36,6 +37,6 @@ final class NumberRangeValidator implements FrontendValidatorInterface
         }
 
         FormElementUtility::addAttribute($formElement, 'data-parsley-range', sprintf('[%d, %d]', $options['minimum'], $options['maximum']));
-        FormElementUtility::addAttribute($formElement, 'data-parsley-range-message', FormElementUtility::getErrorMessage($formElement, 1221561046, [$options['minimum'], $options['maximum']]));
+        FormElementUtility::addAttribute($formElement, 'data-parsley-range-message', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1221561046, [$options['minimum'], $options['maximum']]));
     }
 }

@@ -75,6 +75,7 @@ final class FormRenderingTest extends FunctionalTestCase
             'data-parsley-minlength' => '5',
             'data-parsley-minlength-message' => 'You must enter text which is longer than 5 characters.',
         ]];
+        yield 'Message of the form' => ['translated', ['data-parsley-minlength-message' => 'Please enter 5 characters or more.']];
         yield 'StringLength with maximum' => ['length-maximum', [
             'data-parsley-maxlength' => '10',
             'data-parsley-maxlength-message' => 'You must enter text which is no longer than 10 characters.',
@@ -237,6 +238,7 @@ final class FormRenderingTest extends FunctionalTestCase
             'maxlength' => '',
             'data-validation-length' => 'You must enter text which is longer than 5 characters.',
         ]];
+        yield 'Message of the form' => ['translated', ['data-validation-length' => 'Please enter 5 characters or more.']];
         yield 'StringLength with maximum' => ['length-maximum', [
             'minlength' => '',
             'maxlength' => '10',

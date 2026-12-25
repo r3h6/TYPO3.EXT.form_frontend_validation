@@ -8,6 +8,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -20,7 +21,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class RegularExpressionValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         $expression = RegularExpressionConverter::toJavaScript($validator->getOptions()['regularExpression']);
         if ($expression === null) {
@@ -30,6 +31,6 @@ final class RegularExpressionValidator implements FrontendValidatorInterface
         FormElementUtility::addAttribute($formElement, 'data-validation-id', $formElement->getUniqueIdentifier());
         FormElementUtility::addAttribute($formElement, 'data-validation-pattern', $expression['source']);
         FormElementUtility::addAttribute($formElement, 'data-validation-pattern-flags', $expression['flags']);
-        FormElementUtility::addAttribute($formElement, 'data-validation-pattern-message', FormElementUtility::getErrorMessage($formElement, 1221565130));
+        FormElementUtility::addAttribute($formElement, 'data-validation-pattern-message', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1221565130));
     }
 }

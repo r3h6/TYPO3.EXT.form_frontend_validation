@@ -114,7 +114,7 @@ container only when there are none:
   around checkbox groups.
 - `FormElementFrontendValidatorInterface` has been removed. Implement
   `FrontendValidatorInterface` instead.
-- The signature of `FrontendValidatorInterface::__invoke()` changed, the
-  validator is now optional:
-  `__invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void`
+- The signature of `FrontendValidatorInterface::__invoke()` changed, it
+  receives the form runtime and the validator is now optional:
+  `__invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void`
 - The classes of this extension are final and can no longer be extended.

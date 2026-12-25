@@ -8,6 +8,7 @@ use R3H6\FormFrontendValidation\Utility\FormElementUtility;
 use R3H6\FormFrontendValidation\Validation\FrontendValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
+use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
 
 /***
  *
@@ -20,7 +21,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 
 final class CountValidator implements FrontendValidatorInterface
 {
-    public function __invoke(FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
+    public function __invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void
     {
         FormElementUtility::addAttribute($formElement, 'data-validation-id', $formElement->getUniqueIdentifier());
 
@@ -35,6 +36,6 @@ final class CountValidator implements FrontendValidatorInterface
         if ($maximum) {
             FormElementUtility::addAttribute($formElement, 'data-validation-count-max', $maximum);
         }
-        FormElementUtility::addAttribute($formElement, 'data-validation-count', FormElementUtility::getErrorMessage($formElement, 1475002994, [$minimum, $maximum ?: '∞']));
+        FormElementUtility::addAttribute($formElement, 'data-validation-count', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1475002994, [$minimum, $maximum ?: '∞']));
     }
 }
