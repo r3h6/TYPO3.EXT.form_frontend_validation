@@ -1,0 +1,3 @@
+persistenceManager:
+  allowedExtensionPaths:
+    1766620800: 'EXT:site_package/Resources/Private/Forms/'

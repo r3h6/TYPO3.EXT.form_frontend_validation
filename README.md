@@ -121,3 +121,26 @@ container only when there are none:
   receives the form runtime and the validator is now optional:
   `__invoke(FormRuntime $formRuntime, FormElementInterface $formElement, ?ValidatorInterface $validator = null): void`
 - The classes of this extension are final and can no longer be extended.
+
+## Development
+
+The package `Build/SitePackage` provides a site with one form that uses every
+supported validator. Set it up with [DDEV](https://ddev.com/):
+
+```bash
+ddev start
+ddev composer install
+ddev restart # Creates the TYPO3 configuration of DDEV
+ddev setup
+```
+
+- Form: https://form-frontend-validation.ddev.site/
+- Backend: https://form-frontend-validation.ddev.site/typo3/ with the user
+  `admin` and the password `Password.1`
+
+The site uses the Constraint Validation API. To test Parsley, change the
+dependency in `Build/SitePackage/Configuration/Sets/SitePackage/config.yaml` to
+`form-frontend-validation/parsley` and run `ddev typo3 cache:flush`.
+
+To start over, run `ddev delete --omit-snapshot`, remove the directory `config`
+and repeat the steps above.
