@@ -123,6 +123,7 @@ final class FormRenderingTest extends FunctionalTestCase
             'data-parsley-maxcheck' => '3',
             'data-parsley-maxcheck-message' => 'You must select between 0 to 3 elements.',
         ]];
+        yield 'Count on file upload' => ['files', ['data-parsley-mincheck' => '']];
         yield 'AdvancedPassword' => ['password', ['data-parsley-equalto' => '#validation-1-password-confirmation']];
     }
 

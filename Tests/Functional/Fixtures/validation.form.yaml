@@ -206,3 +206,13 @@ renderables:
           - identifier: StringLength
             options:
               minimum: '5'
+      - type: FileUpload
+        identifier: files
+        label: Files
+        properties:
+          multiple: true
+          allowedMimeTypes: ['text/plain']
+        validators:
+          - identifier: Count
+            options:
+              minimum: '2'
