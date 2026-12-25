@@ -2,5 +2,3 @@ name: r3h6/site-package
 label: 'Development site'
 dependencies:
   - typo3/fluid-styled-content
-  # Replace with form-frontend-validation/parsley to test the other variant
-  - form-frontend-validation/constraint-validation

@@ -1,6 +1,7 @@
 base: /
 dependencies:
   - r3h6/site-package
+  - form-frontend-validation/constraint-validation
 languages:
   -
     title: English
