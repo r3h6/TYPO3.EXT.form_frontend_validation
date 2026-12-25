@@ -29,5 +29,9 @@ final class IntegerValidator implements FrontendValidatorInterface
         FormElementUtility::addAttribute($formElement, 'data-parsley-errors-container', '#' . $formElement->getUniqueIdentifier() . '-errors');
         FormElementUtility::addAttribute($formElement, 'data-parsley-type', 'integer');
         FormElementUtility::addAttribute($formElement, 'data-parsley-type-message', FormElementUtility::getErrorMessage($formRuntime, $formElement, 1221560494));
+        // Parsley validates number inputs by their step instead of the type
+        if ($formElement->getType() === 'Number' && ($formElement->getProperties()['fluidAdditionalAttributes']['step'] ?? 'any') === 'any') {
+            FormElementUtility::addAttribute($formElement, 'step', '1');
+        }
     }
 }
